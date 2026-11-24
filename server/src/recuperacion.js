@@ -14,6 +14,7 @@ export const ESPERA_MS = 72 * HORA;
 const CONFIRMAR_MS = 24 * HORA;        // tiempo para pulsar el enlace del primer email
 const APROBADA_MS = 7 * 24 * HORA;     // tiempo para terminar una vez lista o aprobada
 const ADMIN_MARGEN_MS = 5 * 60000;     // la firma del panel vale 5 minutos
+const MAX_PETICIONES_DIA = 5;          // "Lo he perdido todo" por email y día, para que nadie llene el buzón de otro
 
 const te = new TextEncoder();
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -62,6 +63,27 @@ export function crearRutas({ Fallo, leerJson, usuarioDeSesion, normalizarEmail, 
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" } });
 
+  /* al abrir un enlace del email solo se enseña un botón: algunos programas de correo abren los
+     enlaces solos para revisarlos, y eso no debe confirmar ni cancelar nada */
+  const paginaBoton = (titulo, texto, boton) => new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dineriko</title></head>
+<body style="font-family:-apple-system,system-ui,sans-serif;max-width:480px;margin:12vh auto;padding:0 24px;color:#1c2421;line-height:1.5">
+<h1 style="font-size:22px">${esc(titulo)}</h1>
+<p>${esc(texto)}</p>
+<form method="post"><button style="font-size:16px;padding:12px 18px;border-radius:10px;border:0;background:#1c2421;color:#fff">${esc(boton)}</button></form>
+</body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'" } });
+
+  /* se cuenta por la huella del email, exista o no la cuenta, para que el freno no delate quién la tiene */
+  async function frenarPeticiones(env, email) {
+    const clave = "rec:" + await hmac(env.PEPPER, email);
+    await env.DB.prepare("DELETE FROM login_attempts WHERE email LIKE 'rec:%' AND first_at < ?").bind(ahora() - 24 * HORA).run();
+    const r = await env.DB.prepare("SELECT fails FROM login_attempts WHERE email = ?").bind(clave).first();
+    if (r && r.fails >= MAX_PETICIONES_DIA) throw new Fallo(429, "demasiadas-peticiones");
+    await env.DB.prepare("INSERT INTO login_attempts (email, fails, first_at) VALUES (?, 1, ?) ON CONFLICT (email) DO UPDATE SET fails = fails + 1")
+      .bind(clave, ahora()).run();
+  }
+
   /* las que llevan mucho tiempo paradas dejan de valer */
   async function caducar(env) {
     const t = ahora();
@@ -106,6 +128,7 @@ export function crearRutas({ Fallo, leerJson, usuarioDeSesion, normalizarEmail, 
     if (!env.RESEND_API_KEY && !env.EMAIL_PRUEBA) throw new Fallo(503, "email-no-disponible");
     const email = normalizarEmail(b.email);
     const devicePub = validarPublica(b.devicePub);
+    await frenarPeticiones(env, email);
     await caducar(env);
     const id = aleatorio(16), token = aleatorio(32);
     const u = await env.DB.prepare("SELECT id, escrow FROM users WHERE email = ?").bind(email).first();
@@ -119,7 +142,7 @@ export function crearRutas({ Fallo, leerJson, usuarioDeSesion, normalizarEmail, 
       return { id, token };
     }
     const activa = await env.DB.prepare("SELECT COUNT(*) AS n FROM recoveries WHERE user_id = ? AND estado IN ('pendiente', 'esperando', 'aprobada')").bind(u.id).first();
-    if (activa.n > 0) throw new Fallo(409, "recuperacion-en-curso");
+    if (activa.n > 0) return { id, token }; // igual que un email sin cuenta: la petición que ya hay sigue en marcha
     const confirmar = aleatorio(32), cancelar = aleatorio(32);
     await env.DB.prepare(`INSERT INTO recoveries (id, user_id, poll_hash, confirm_hash, cancel_hash, device_pub, estado, created_at)
       VALUES (?, ?, ?, ?, ?, ?, 'pendiente', ?)`)
@@ -146,17 +169,8 @@ export function crearRutas({ Fallo, leerJson, usuarioDeSesion, normalizarEmail, 
     if (!r) return pagina("Enlace no válido", "Este enlace no es válido o ha caducado. Si sigues necesitando recuperar tu cuenta, vuelve a pedirlo desde la app.", 404);
     if (r.estado !== "pendiente") return pagina("Ya estaba confirmado", "Esta petición ya estaba confirmada, cancelada o caducada. No hace falta hacer nada más aquí.");
     if (!igual(await sha256(c), r.cancel_hash)) return pagina("Enlace no válido", "El enlace está incompleto. Ábrelo tal cual desde el email.", 400);
-    // al abrir el enlace solo se enseña un botón: algunos programas de correo abren los enlaces solos
-    // para revisarlos, y eso no debe confirmar nada
     if (req.method !== "POST") {
-      return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dineriko</title></head>
-<body style="font-family:-apple-system,system-ui,sans-serif;max-width:480px;margin:12vh auto;padding:0 24px;color:#1c2421;line-height:1.5">
-<h1 style="font-size:22px">¿Confirmas que eres tú?</h1>
-<p>Al confirmar empieza una espera de 72 horas. Te enviaremos otro email con un enlace para cancelarlo si cambias de idea.</p>
-<form method="post"><button style="font-size:16px;padding:12px 18px;border-radius:10px;border:0;background:#1c2421;color:#fff">Sí, soy yo</button></form>
-</body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'" } });
+      return paginaBoton("¿Confirmas que eres tú?", "Al confirmar empieza una espera de 72 horas. Te enviaremos otro email con un enlace para cancelarlo si cambias de idea.", "Sí, soy yo");
     }
     // en las pruebas locales la espera se puede acortar; en el servidor real siempre son 72 horas
     const espera = env.EMAIL_PRUEBA && env.ESPERA_PRUEBA_MS ? Number(env.ESPERA_PRUEBA_MS) : ESPERA_MS;
@@ -176,6 +190,9 @@ export function crearRutas({ Fallo, leerJson, usuarioDeSesion, normalizarEmail, 
     const r = await env.DB.prepare("SELECT id, estado FROM recoveries WHERE cancel_hash = ?").bind(await sha256(t)).first();
     if (!r) return pagina("Enlace no válido", "Este enlace no es válido.", 404);
     if (["completada"].includes(r.estado)) return pagina("Ya estaba completada", `La recuperación ya se completó. Si no has sido tú, escríbenos cuanto antes.`);
+    if (req.method !== "POST") {
+      return paginaBoton("¿Cancelamos la recuperación?", "Si no has pedido tú recuperar tu cuenta, cancélala aquí. Tu cuenta y tus datos se quedan como están.", "No he sido yo, cancelar");
+    }
     await env.DB.prepare("UPDATE recoveries SET estado = 'cancelada', done_at = ? WHERE id = ?").bind(ahora(), r.id).run();
     return pagina("Cancelada", "La petición de recuperación se ha cancelado. Tu cuenta y tus datos siguen como estaban.");
   }

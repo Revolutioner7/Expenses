@@ -13,7 +13,7 @@ import {
 } from "./lib/crypto.js";
 import {
   fuzzyMatch, learnFrom, uid, eur, monthKeyOf, todayISO, monthLabel, shiftMonth,
-  dayLabel, shortDate, stampLabel, sortKey, emptyMonth, daysIn, shortMonth, monthsBack, dueIn, nextDue, freqLabel, cicloDePago, mesEfectivo,
+  dayLabel, shortDate, stampLabel, sortKey, celdaCSV, emptyMonth, daysIn, shortMonth, monthsBack, dueIn, nextDue, freqLabel, cicloDePago, mesEfectivo,
 } from "./lib/utils.js";
 import { autoApplyAll, migrate } from "./lib/data.js";
 import { crearCopia, compartirApp, leerCopia } from "./lib/backup.js";
@@ -926,7 +926,8 @@ export default function App() {
       for (const e of [...m.expenses].sort((a, b) => sortKey(a).localeCompare(sortKey(b))))
         rows.push([e.date, e.time || "", e.name, catById[e.categoryId]?.name || "—", eur(-e.amount)]);
     }
-    const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    // concepto y categoría los escribe la persona; fecha, hora e importe son de la app
+    const csv = "\uFEFF" + rows.map((r) => r.map((c, i) => celdaCSV(c, i === 2 || i === 3)).join(";")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const a = document.createElement("a");
     a.href = url;

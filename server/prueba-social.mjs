@@ -101,5 +101,8 @@ let r = await fetch(BASE + "/auth/apple/callback", { method: "POST", redirect: "
 assert.equal(r.status, 303); assert.match(r.headers.get("location"), /^https:\/\/dineriko\.com\/oauth\.html#provider=apple&state=.+&id_token=x\.y\.z$/);
 r = await fetch(BASE + "/auth/apple/callback", { method: "POST", redirect: "manual", body: new URLSearchParams({ state: est("https://malo.example"), id_token: "x.y.z" }) });
 assert.equal(r.status, 400);
-ok("Apple en la web: el token vuelve solo a dineriko.com");
+// el propio ordenador tampoco, salvo que se añada a mano en .dev.vars para probar
+r = await fetch(BASE + "/auth/apple/callback", { method: "POST", redirect: "manual", body: new URLSearchParams({ state: est("http://localhost:31337"), id_token: "x.y.z" }) });
+assert.equal(r.status, 400);
+ok("Apple en la web: el token vuelve solo a dineriko.com, nunca a localhost");
 console.log("Todo en verde.");

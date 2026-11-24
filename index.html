@@ -11,9 +11,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Control de gastos e ingresos mensuales, sin conexión y sin cuentas.">
 
-<!-- ⚠️ Sustituye REEMPLAZA-ESTO por el subdominio real una vez despliegues el Worker (ver WORKER.md).
+<!-- Si un día se despliega el Worker del contador anónimo, añade su dirección real a connect-src.
      Hasta entonces la app funciona igual, solo no envía la señal anónima. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://REEMPLAZA-ESTO.workers.dev https://dineriko-api.rodrigoharmat.workers.dev; base-uri 'none'; form-action 'none'; frame-ancestors 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://dineriko-api.rodrigoharmat.workers.dev; base-uri 'none'; form-action 'none'; frame-ancestors 'none';">
 
 <!-- iPhone: abrir a pantalla completa y nombre bajo el icono -->
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 <link rel="icon" href="./icon-192.png">
 
 <link rel="preload" href="./font-host.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 
 <style>
   html, body { margin: 0; padding: 0; background: #EEF0F3; }
@@ -36,6 +36,6 @@
 <body>
   <div id="root"><div id="boot">Abriendo Dineriko…</div></div>
   <!-- boot.js elige entre bundle.js (estable) y bundle-beta.js (beta), ver src/lib/canal.js -->
-  <script src="./boot.js?v=18"></script>
+  <script src="./boot.js?v=19"></script>
 </body>
 </html>

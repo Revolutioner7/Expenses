@@ -180,7 +180,8 @@ async function callbackApple(req, env) {
   let origen = "";
   try { origen = new TextDecoder().decode(Uint8Array.from(atob(estado.split(".")[2].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))); } catch (e) {}
   const permitidos = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter((o) => o.startsWith("https://") || o.startsWith("http://localhost"));
-  if (!permitidos.includes(origen) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen)) {
+  // el propio ordenador (localhost) solo vale si está en la lista, que en el servidor real no lo está
+  if (!permitidos.includes(origen) && !(permitidos.includes("http://localhost") && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen))) {
     return new Response("Origen no permitido", { status: 400 });
   }
   const frag = new URLSearchParams({ provider: "apple", state: estado, ...(idToken ? { id_token: idToken } : { error: String(f?.get("error") || "cancelado") }) });

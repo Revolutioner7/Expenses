@@ -8,3 +8,11 @@ ios/App/App/config.xml
 ios/DerivedData/
 *.xcuserstate
 xcuserdata/
+
+# secretos y estado local del servidor: nunca se suben
+.dev.vars
+.wrangler/
+
+# solo para pruebas en este ordenador
+__seed.html
+bundle.js.map

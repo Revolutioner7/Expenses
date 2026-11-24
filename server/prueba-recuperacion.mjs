@@ -48,8 +48,12 @@ assert.equal((await estadoRecuperacion(BASE, pend)).estado, "pendiente");
 const fantasma = await empezarRecuperacion(BASE, "nadie@ejemplo.com");
 assert.equal((await estadoRecuperacion(BASE, fantasma)).estado, "pendiente");
 assert.equal((await buzon()).length, 0);
-await falla(() => empezarRecuperacion(BASE, email), "recuperacion-en-curso");
-ok("petición creada; un email sin cuenta responde igual; no se pueden abrir dos a la vez");
+// una segunda petición responde igual que un email sin cuenta (sin error que delate la cuenta) y no manda nada
+const segunda = await empezarRecuperacion(BASE, email);
+assert.equal((await estadoRecuperacion(BASE, segunda)).estado, "pendiente");
+assert.equal((await buzon()).length, 0);
+assert.equal((await estadoRecuperacion(BASE, pend)).estado, "pendiente");
+ok("petición creada; un email sin cuenta responde igual; una segunda petición tampoco delata la cuenta");
 
 // 3. abrir el enlace no confirma (los programas de correo lo abren solos); pulsar el botón sí
 let r = await fetch(enlace(m1), { redirect: "manual" });
@@ -104,10 +108,14 @@ ok("aprobada tras la espera: el móvil nuevo recupera los datos, la contraseña 
 pend = await empezarRecuperacion(BASE, email);
 r = await fetch(enlace((await buzon())[0]), { method: "POST" });
 const aviso = (await buzon())[0];
+// abrir el enlace no cancela (los programas de correo lo abren solos); pulsar el botón sí
 r = await fetch(enlace(aviso));
+assert.match(await r.text(), /¿Cancelamos la recuperación\?/);
+assert.equal((await estadoRecuperacion(BASE, pend)).estado, "esperando");
+r = await fetch(enlace(aviso), { method: "POST" });
 assert.match(await r.text(), /Cancelada/);
 assert.equal((await estadoRecuperacion(BASE, pend)).estado, "cancelada");
-ok("'No he sido yo' la cancela");
+ok("'No he sido yo' solo cancela al pulsar el botón");
 
 // 8. desactivarla: el botón ya no sirve y se explica por email
 await desactivarRecuperacion(BASE, nueva, "contraseña nueva de verdad");
@@ -122,4 +130,11 @@ await falla(() => activarRecuperacion(BASE, nueva, "no es esta", publica), "cred
 await activarRecuperacion(BASE, nueva, "contraseña nueva de verdad", publica);
 assert.equal((await infoCuenta(BASE, nueva)).recuperacion, true);
 ok("activarla y desactivarla pide la contraseña");
+// 10. freno: como mucho 5 peticiones por email y día, exista o no la cuenta (eva ya lleva 4)
+await empezarRecuperacion(BASE, email);
+await falla(() => empezarRecuperacion(BASE, email), "demasiadas-peticiones");
+for (let i = 0; i < 5; i++) await empezarRecuperacion(BASE, "fantasma@ejemplo.com");
+await falla(() => empezarRecuperacion(BASE, "fantasma@ejemplo.com"), "demasiadas-peticiones");
+await buzon();
+ok("freno de 5 peticiones al día, igual con cuenta que sin ella");
 console.log("Todo en verde.");

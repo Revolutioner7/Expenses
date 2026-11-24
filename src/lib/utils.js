@@ -135,6 +135,8 @@ export const stampLabel = (e) => {
   if (e.fixed) return `${day} · fijo`;
   return e.time ? `${day} · ${e.time}` : `${day} · sin hora`;
 };
+/* una casilla del CSV; Excel toma como fórmula lo que empieza por = + - @, así que el texto lleva un apóstrofo delante */
+export const celdaCSV = (c, texto = false) => `"${(texto && /^[=+\-@\t\r]/.test(String(c)) ? "'" : "") + String(c).replace(/"/g, '""')}"`;
 export const sortKey = (e) => `${e.date} ${e.time || "00:00"}`;
 export const emptyMonth = () => ({ incomes: [], expenses: [], applied: {} });
 export const daysIn = (key) => {

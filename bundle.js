@@ -26150,8 +26150,8 @@
         return "Sin conexi\xF3n. Int\xE9ntalo cuando tengas internet.";
       case "email":
         return "Ese email no tiene buena pinta. Rev\xEDsalo.";
-      case "recuperacion-en-curso":
-        return "Ya hay una petici\xF3n en marcha para esa cuenta. Revisa tu email.";
+      case "demasiadas-peticiones":
+        return "Ya lo has pedido unas cuantas veces hoy. Mira tu email (y el spam); si no ha llegado nada, prueba ma\xF1ana.";
       case "email-no-disponible":
         return "Ahora mismo no podemos enviar emails. Prueba en un rato.";
       case "credenciales":
@@ -26969,6 +26969,7 @@
     if (e.fixed) return `${day} \xB7 fijo`;
     return e.time ? `${day} \xB7 ${e.time}` : `${day} \xB7 sin hora`;
   };
+  var celdaCSV = (c, texto = false) => `"${(texto && /^[=+\-@\t\r]/.test(String(c)) ? "'" : "") + String(c).replace(/"/g, '""')}"`;
   var sortKey = (e) => `${e.date} ${e.time || "00:00"}`;
   var emptyMonth = () => ({ incomes: [], expenses: [], applied: {} });
   var daysIn = (key) => {
@@ -29506,7 +29507,7 @@
   // src/privacidad.js
   var CONTACTO = "rodrigoharmat@gmail.com";
   var PRIVACIDAD = {
-    actualizado: "30 de octubre de 2026",
+    actualizado: "24 de noviembre de 2026",
     resumen: [
       "Si usas Dineriko sin cuenta, tus datos no salen de tu dispositivo.",
       "Si creas una cuenta (es opcional), tus gastos se guardan en nuestro servidor cifrados con una llave que solo tienes t\xFA. No podemos leerlos.",
@@ -29541,7 +29542,7 @@
             "Una prueba derivada de tu contrase\xF1a, que sirve para comprobar que eres t\xFA. Tu contrase\xF1a nunca sale de tu dispositivo y no la conocemos.",
             'Tu llave de datos, guardada cifrada con tu contrase\xF1a (o con tu c\xF3digo de Dineriko si entras con Apple o Google) y, por separado, con tu c\xF3digo de recuperaci\xF3n. Si tienes activada la recuperaci\xF3n "Lo he perdido todo", se guarda adem\xE1s una tercera copia cifrada con una llave de repuesto partida en dos piezas (te lo explicamos m\xE1s abajo).',
             "Tus datos de la app, cifrados de extremo a extremo en tu dispositivo antes de enviarse. Esto incluye importes, conceptos, fechas y categor\xEDas, e incluso el nombre interno de cada registro, de modo que no podemos saber ni cu\xE1ntos gastos tienes en un mes.",
-            "Datos t\xE9cnicos de funcionamiento: la fecha de alta y del \xFAltimo cambio, las sesiones abiertas (fecha y tipo de navegador o dispositivo) y los intentos fallidos de entrar (email y hora), que se borran al entrar correctamente o pasados 15 minutos."
+            'Datos t\xE9cnicos de funcionamiento: la fecha de alta y del \xFAltimo cambio, las sesiones abiertas (fecha y tipo de navegador o dispositivo) los intentos fallidos de entrar (email y hora), que se borran al entrar correctamente o pasados 15 minutos, y cu\xE1ntas veces se ha pulsado "Lo he perdido todo" para un email en el d\xEDa, guardado como una huella que no deja leer el email y que se borra a las 24 horas.'
           ] },
           "Lo que no podemos ver: tu contrase\xF1a, tu c\xF3digo de Dineriko, tu c\xF3digo de recuperaci\xF3n ni el contenido de tus datos.",
           "Para qu\xE9 y con qu\xE9 base legal: para prestarte la cuenta y sincronizar tus datos entre dispositivos, porque es necesario para darte el servicio que pides (art\xEDculo 6.1.b del RGPD); y para proteger las cuentas frente a accesos no autorizados, por nuestro inter\xE9s leg\xEDtimo en la seguridad del servicio (art\xEDculo 6.1.f del RGPD).",
@@ -30522,7 +30523,7 @@
         for (const e of [...m.expenses].sort((a2, b) => sortKey(a2).localeCompare(sortKey(b))))
           rows.push([e.date, e.time || "", e.name, catById[e.categoryId]?.name || "\u2014", eur(-e.amount)]);
       }
-      const csv = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      const csv = "\uFEFF" + rows.map((r) => r.map((c, i) => celdaCSV(c, i === 2 || i === 3)).join(";")).join("\r\n");
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       const a = document.createElement("a");
       a.href = url;

@@ -20,7 +20,7 @@ function mensaje(e) {
   switch (e?.codigo) {
     case "sin-conexion": return "Sin conexión. Inténtalo cuando tengas internet.";
     case "email": return "Ese email no tiene buena pinta. Revísalo.";
-    case "recuperacion-en-curso": return "Ya hay una petición en marcha para esa cuenta. Revisa tu email.";
+    case "demasiadas-peticiones": return "Ya lo has pedido unas cuantas veces hoy. Mira tu email (y el spam); si no ha llegado nada, prueba mañana.";
     case "email-no-disponible": return "Ahora mismo no podemos enviar emails. Prueba en un rato.";
     case "credenciales": return "Contraseña incorrecta.";
     case "repuesto": return "No se han podido abrir tus datos con la llave de repuesto. Escríbenos y lo miramos.";

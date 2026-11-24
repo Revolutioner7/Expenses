@@ -6,7 +6,7 @@
 export const CONTACTO = "rodrigoharmat@gmail.com";
 
 export const PRIVACIDAD = {
-  actualizado: "30 de octubre de 2026",
+  actualizado: "24 de noviembre de 2026",
   resumen: [
     "Si usas Dineriko sin cuenta, tus datos no salen de tu dispositivo.",
     "Si creas una cuenta (es opcional), tus gastos se guardan en nuestro servidor cifrados con una llave que solo tienes tú. No podemos leerlos.",
@@ -41,7 +41,7 @@ export const PRIVACIDAD = {
           "Una prueba derivada de tu contraseña, que sirve para comprobar que eres tú. Tu contraseña nunca sale de tu dispositivo y no la conocemos.",
           "Tu llave de datos, guardada cifrada con tu contraseña (o con tu código de Dineriko si entras con Apple o Google) y, por separado, con tu código de recuperación. Si tienes activada la recuperación \"Lo he perdido todo\", se guarda además una tercera copia cifrada con una llave de repuesto partida en dos piezas (te lo explicamos más abajo).",
           "Tus datos de la app, cifrados de extremo a extremo en tu dispositivo antes de enviarse. Esto incluye importes, conceptos, fechas y categorías, e incluso el nombre interno de cada registro, de modo que no podemos saber ni cuántos gastos tienes en un mes.",
-          "Datos técnicos de funcionamiento: la fecha de alta y del último cambio, las sesiones abiertas (fecha y tipo de navegador o dispositivo) y los intentos fallidos de entrar (email y hora), que se borran al entrar correctamente o pasados 15 minutos.",
+          "Datos técnicos de funcionamiento: la fecha de alta y del último cambio, las sesiones abiertas (fecha y tipo de navegador o dispositivo) los intentos fallidos de entrar (email y hora), que se borran al entrar correctamente o pasados 15 minutos, y cuántas veces se ha pulsado \"Lo he perdido todo\" para un email en el día, guardado como una huella que no deja leer el email y que se borra a las 24 horas.",
         ] },
         "Lo que no podemos ver: tu contraseña, tu código de Dineriko, tu código de recuperación ni el contenido de tus datos.",
         "Para qué y con qué base legal: para prestarte la cuenta y sincronizar tus datos entre dispositivos, porque es necesario para darte el servicio que pides (artículo 6.1.b del RGPD); y para proteger las cuentas frente a accesos no autorizados, por nuestro interés legítimo en la seguridad del servicio (artículo 6.1.f del RGPD).",
