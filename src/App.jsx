@@ -20,6 +20,7 @@ import { crearCopia, compartirApp, leerCopia } from "./lib/backup.js";
 import { esNativo, borrarSecretoBio, programarRecordatorio, quitarRecordatorio, programarAvisoCuenta, quitarAvisoCuenta } from "./lib/nativo.js";
 import { fechaAviso, tocaAviso, TEXTO_AVISO, DIAS_ENTRE_AVISOS } from "./lib/avisoCuenta.js";
 import { canalActual, betaDesbloqueada, desbloquearBeta, cambiarCanal, TOQUES_PARA_DESBLOQUEAR } from "./lib/canal.js";
+import { temaActual, cambiarTema } from "./lib/tema.js";
 import { cuotaPorId, mediaIngresosMensual, configPorDefecto, partesParaMetas, aplicarIngresoAMetas, quitarIngresoDeMetas, ingresoEnMetas } from "./lib/autonomo.js";
 import { AjustesAutonomo, ImpuestosTrimestreCard, OfertaMetasAutonomo } from "./components/autonomo.jsx";
 
@@ -1280,7 +1281,7 @@ export default function App() {
             {seleccionado && <div style={{ width: 11, height: 11, borderRadius: "50%", background: "var(--ink)" }}></div>}
           </div>
         )}
-        <div className="cg-badge" style={{ background: r.kind === "ingreso" ? "#E6F1FB" : (catById[r.categoryId]?.color || "#888") + "22" }}>
+        <div className="cg-badge" style={{ background: r.kind === "ingreso" ? "var(--tint-info)" : (catById[r.categoryId]?.color || "#888") + "22" }}>
           {r.kind === "ingreso" ? "＋" : <CatMark c={catById[r.categoryId]} size={16} />}
         </div>
         <div style={{ minWidth: 0 }}>
@@ -1396,6 +1397,8 @@ export default function App() {
   const [expCatLimites, setExpCatLimites] = useState(false);
   const [mostrarPickerDefecto, setMostrarPickerDefecto] = useState(false);
   const [grupoAbierto, setGrupoAbierto] = useState(null);
+  const [tema, setTema] = useState(temaActual);
+  const elegirTema = (t) => { cambiarTema(t); setTema(t); };
   const [subDinero, setSubDinero] = useState(null);
   const [expMetas, setExpMetas] = useState(false);
   const [expGastosPeriodicos, setExpGastosPeriodicos] = useState(false);
@@ -1508,7 +1511,7 @@ export default function App() {
               {seleccionado && <div style={{ width: 11, height: 11, borderRadius: "50%", background: "var(--ink)" }}></div>}
             </div>
           )}
-          <div className="cg-badge" style={{ background: esIngreso ? "#E6F1FB" : (c?.color || "#888") + "22" }}>
+          <div className="cg-badge" style={{ background: esIngreso ? "var(--tint-info)" : (c?.color || "#888") + "22" }}>
             {esIngreso ? "＋" : <CatMark c={c} size={16} />}
           </div>
           <div style={{ minWidth: 0 }}>
@@ -1586,10 +1589,7 @@ export default function App() {
       <div className="cg-wrap">
 
         <div className="cg-head">
-          <div>
-            <div className="cg-eyebrow">{APP_NAME}</div>
-            <div className="cg-brand">Gastos del mes</div>
-          </div>
+          <div className="cg-brand">{APP_NAME}</div>
           <div className="cg-nav">
             <button className="cg-navbtn" onClick={() => setMonthKey(shiftMonth(monthKey, -1))} aria-label="Mes anterior">‹</button>
             <span className="cg-month">{monthLabel(monthKey)}</span>
@@ -1607,31 +1607,60 @@ export default function App() {
           const overText = (ciclo ? ciclo.negativoPorAjuste : negativoPorAjuste) ? "Ajustado a la baja" : "Te has pasado";
           const normalText = heroModo === "gastado" ? "Gastado este mes" : "Disponible";
           const numeroGrande = heroModo === "gastado" ? sp : Math.abs(izq);
+          // ritmo del mes: qué parte del mes ha pasado frente a qué parte de lo recibido se ha gastado
+          const diaHoy = Number(todayISO().slice(8, 10));
+          const fraccionMes = ciclo ? ciclo.diasTranscurridos / ciclo.diasTotales : diaHoy / daysInMonth;
+          const verRitmo = isCurrentMonth && inc > 0 && !oculto;
+          const pctMes = Math.round(Math.min(1, fraccionMes) * 100);
+          const pctGasto = inc > 0 ? Math.round((sp / inc) * 100) : 0;
+          const anchoGasto = inc > 0 ? Math.min(100, (sp / inc) * 100) : 0;
+          const anchoAhorro = inc > 0 ? Math.max(0, Math.min(100 - anchoGasto, (sv / inc) * 100)) : 0;
           return (
-            <div className={`cg-hero ${looksOver && !oculto ? "over" : ""}`}>
-              <button className="cg-eye" onClick={toggleOculto} aria-pressed={oculto}
-                aria-label={oculto ? "Mostrar el disponible" : "Ocultar el disponible"}
-                title={oculto ? "Mostrar importes" : "Ocultar importes"}>
-                <EyeIcon off={oculto} />
-              </button>
-
-              <div className="cg-eyebrow">
-                {oculto || !looksOver ? normalText : overText}
-                {ciclo && !oculto && (
-                  <span style={{ marginLeft: 6, fontWeight: 400, opacity: 0.7 }}>
-                    · ciclo {shortDate(ciclo.inicio)}–{shortDate(ciclo.fin)}
-                  </span>
-                )}
+            <div className={`cg-hero cg-hero-open ${looksOver && !oculto ? "over" : ""}`}>
+              <div className="cg-hero-top">
+                <div className="cg-eyebrow">
+                  {oculto || !looksOver ? normalText : overText}
+                  {ciclo && !oculto && (
+                    <span style={{ marginLeft: 6 }}>
+                      del ciclo {shortDate(ciclo.inicio)}–{shortDate(ciclo.fin)}
+                    </span>
+                  )}
+                </div>
+                <button className="cg-eye" onClick={toggleOculto} aria-pressed={oculto}
+                  aria-label={oculto ? "Mostrar el disponible" : "Ocultar el disponible"}
+                  title={oculto ? "Mostrar importes" : "Ocultar importes"}>
+                  <EyeIcon off={oculto} />
+                </button>
               </div>
               <div className="cg-big">
                 {oculto ? <span className="cg-hidden">••••</span> : eur(numeroGrande)}<small>€</small>
               </div>
+              {verRitmo && (
+                <>
+                  <div className="cg-pace" role="img"
+                    aria-label={`Ha pasado el ${pctMes} % del ${ciclo ? "ciclo" : "mes"} y llevas gastado el ${pctGasto} % de lo recibido`}>
+                    <div className="cg-pace-track">
+                      <i style={{ width: `${anchoGasto}%`, background: "var(--ink)" }} />
+                      <i style={{ width: `${anchoAhorro}%`, background: "var(--accent)" }} />
+                    </div>
+                    <div className="cg-pace-today" style={{ left: `calc(${pctMes}% - 1px)` }}>
+                      <span style={pctMes > 85 ? { left: "auto", right: 0, transform: "none" } : pctMes < 15 ? { left: 0, transform: "none" } : undefined}>
+                        {ciclo ? "Hoy" : `Hoy, día ${diaHoy}`}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="cg-pace-text">
+                    Ha pasado el {pctMes} % del {ciclo ? "ciclo" : "mes"} y llevas gastado el {pctGasto} % de lo que ha entrado.{" "}
+                    <b>{pctGasto <= pctMes ? "Vas por delante." : pctGasto <= 100 ? "Vas más deprisa que el calendario." : "Ya ha salido más de lo que ha entrado."}</b>
+                  </p>
+                </>
+              )}
               <div className="cg-sub">
                 {oculto
                   ? "importes ocultos"
                   : heroModo === "gastado"
-                    ? `${eur(Math.abs(izq))} disponible · ${eur(inc)} recibido${sv > 0 ? ` · ${eur(sv)} ahorrado 🎉` : ""}${ajuste ? ` · ajuste ${ajuste.valor >= 0 ? "+" : ""}${eur(ajuste.valor)} €` : ""}`
-                    : `${eur(inc)} recibido · ${eur(sp)} gastado${sv > 0 ? ` · ${eur(sv)} ahorrado 🎉` : ""}${ajuste ? ` · ajuste ${ajuste.valor >= 0 ? "+" : ""}${eur(ajuste.valor)} €` : ""}`}
+                    ? `${eur(izq)} disponible · ${eur(inc)} recibido${sv > 0 ? ` · ${eur(sv)} ${looksOver ? "apartado" : "ahorrado 🎉"}` : ""}${ajuste ? ` · ajuste ${ajuste.valor >= 0 ? "+" : ""}${eur(ajuste.valor)} €` : ""}`
+                    : `${eur(inc)} recibido · ${eur(sp)} gastado${sv > 0 ? ` · ${eur(sv)} ${looksOver ? "apartado" : "ahorrado 🎉"}` : ""}${ajuste ? ` · ajuste ${ajuste.valor >= 0 ? "+" : ""}${eur(ajuste.valor)} €` : ""}`}
               </div>
             </div>
           );
@@ -1689,7 +1718,7 @@ export default function App() {
                 </div>
                 {pendingFixed.map((r) => (
                   <div key={r.id} className="cg-fixedrow">
-                    <div className="cg-badge" style={{ background: r.kind === "ingreso" ? "#E6F1FB" : (catById[r.categoryId]?.color || "#888") + "22" }}>
+                    <div className="cg-badge" style={{ background: r.kind === "ingreso" ? "var(--tint-info)" : (catById[r.categoryId]?.color || "#888") + "22" }}>
                       {r.kind === "ingreso" ? "＋" : <CatMark c={catById[r.categoryId]} size={16} />}
                     </div>
                     <div style={{ minWidth: 0 }}>
@@ -2090,7 +2119,7 @@ export default function App() {
 
         {tab === "resumen" && (
           <>
-            <p style={{ fontFamily: "var(--mono)", fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted)", margin: "0 0 10px" }}>
+            <p style={{ fontSize: 14, fontWeight: 500, color: "var(--muted)", margin: "0 0 10px" }}>
               Ahora mismo
             </p>
 
@@ -2098,7 +2127,7 @@ export default function App() {
               <div className="cg-stats">
                 <div className="cg-stat"><span className="cg-eyebrow">Recibido</span><b>{eur(ciclo ? ciclo.income : income)} €</b></div>
                 <div className="cg-stat"><span className="cg-eyebrow">Gastado</span><b>{eur(ciclo ? ciclo.spent : spent)} €</b></div>
-                <div className="cg-stat" style={{ background: (ciclo ? ciclo.left : left) < 0 ? "#F7E9E6" : "#E6F1FB" }}>
+                <div className="cg-stat" style={{ background: (ciclo ? ciclo.left : left) < 0 ? "var(--tint-bad)" : "var(--tint-info)" }}>
                   <span className="cg-eyebrow">Queda</span><b style={{ color: (ciclo ? ciclo.left : left) < 0 ? "var(--red)" : "var(--pine)" }}>{eur(ciclo ? ciclo.left : left)} €</b>
                 </div>
               </div>
@@ -2129,7 +2158,7 @@ export default function App() {
 
             {!oculto && coachMsg && <CoachBox msg={coachMsg} />}
 
-            <p style={{ fontFamily: "var(--mono)", fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted)", margin: "18px 0 10px" }}>
+            <p style={{ fontSize: 14, fontWeight: 500, color: "var(--muted)", margin: "18px 0 10px" }}>
               Cómo se reparte
             </p>
 
@@ -2264,7 +2293,7 @@ export default function App() {
 
             <Split503020 income={income} expenses={month.expenses} catById={catById} />
 
-            <p style={{ fontFamily: "var(--mono)", fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted)", margin: "18px 0 10px" }}>
+            <p style={{ fontSize: 14, fontWeight: 500, color: "var(--muted)", margin: "18px 0 10px" }}>
               Cómo cambia con el tiempo
             </p>
 
@@ -2312,7 +2341,7 @@ export default function App() {
               <div className="cg-card">
                 <button onClick={() => setExpGastosPeriodicos((v) => !v)}
                   style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", border: 0, background: "transparent", padding: 0, cursor: "pointer", textAlign: "left" }}>
-                  <div className="cg-badge" style={{ background: "#E7EBE4" }}>
+                  <div className="cg-badge" style={{ background: "var(--track)" }}>
                     <CatMark c={{ id: "gastos-periodicos-compartida" }} size={18} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -2341,7 +2370,7 @@ export default function App() {
                               {eur(aportadoMes)} / {eur(necesarioMes)} € · {pctMes}%
                             </span>
                           </div>
-                          <div style={{ height: 8, borderRadius: 4, background: "#E7EBE4", overflow: "hidden" }}>
+                          <div style={{ height: 8, borderRadius: 4, background: "var(--track)", overflow: "hidden" }}>
                             <div style={{ width: `${pctMes}%`, height: "100%", background: completo ? "var(--saffron)" : "var(--pine)" }}></div>
                           </div>
                         </div>
@@ -2365,7 +2394,7 @@ export default function App() {
                                   {eur(aportado)} / {eur(m.total)} € · {pct}%
                                 </span>
                               </div>
-                              <div style={{ height: 6, borderRadius: 3, background: "#E7EBE4", overflow: "hidden" }}>
+                              <div style={{ height: 6, borderRadius: 3, background: "var(--track)", overflow: "hidden" }}>
                                 <div style={{ width: `${pct}%`, height: "100%", background: "var(--pine)" }}></div>
                               </div>
                             </button>
@@ -2412,6 +2441,18 @@ export default function App() {
             <GrupoAjustes id="vista" icono="ti-adjustments" titulo="Cómo se ve la app"
               resumen={heroModo === "gastado" ? "Gastado" : "Disponible"}
               abierto={grupoAbierto} onToggle={setGrupoAbierto}>
+
+              <div className="cg-tema" style={{ marginBottom: 16, paddingBottom: 14, borderBottom: "1px solid var(--line)" }}>
+                <h3 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 4px" }}>Tema</h3>
+                <p className="cg-hint" style={{ marginBottom: 10 }}>
+                  Automático copia lo que tenga puesto el móvil. Se guarda solo en este dispositivo.
+                </p>
+                <div className="cg-toggle" role="group" aria-label="Tema">
+                  {[["auto", "Automático"], ["claro", "Claro"], ["oscuro", "Oscuro"]].map(([k, label]) => (
+                    <button key={k} className={tema === k ? "on" : ""} aria-pressed={tema === k} onClick={() => elegirTema(k)}>{label}</button>
+                  ))}
+                </div>
+              </div>
 
               {nativo && (
                 <div className="cg-recordatorio" style={{ marginBottom: 16, paddingBottom: 14, borderBottom: "1px solid var(--line)" }}>
@@ -2558,7 +2599,7 @@ export default function App() {
                         onAddNuevo={saveBanco}
                         onSelect={(id) => { setData((d) => ({ ...d, bancoDefectoId: id })); setMostrarPickerDefecto(false); }} />
                     ) : (
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "#E6F1FB", marginBottom: 10 }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "var(--tint-info)", marginBottom: 10 }}>
                         <span style={{ fontSize: 14 }}>{bancoById[data.bancoDefectoId]?.name || "Elige tu banco…"}</span>
                         <button className="cg-vermas" onClick={() => setMostrarPickerDefecto(true)}>cambiar</button>
                       </div>
@@ -2643,7 +2684,7 @@ export default function App() {
                       Se vuelve a bloquear sola si pasa un minuto en segundo plano.
                     </p>
                     <div className="cg-fixedrow" style={{ borderTop: "1px solid var(--line)" }}>
-                      <div className="cg-badge" style={{ background: bioOn ? "#E6F1FB" : "#E7EBE4" }}>
+                      <div className="cg-badge" style={{ background: bioOn ? "var(--tint-info)" : "var(--track)" }}>
                         {bioOn ? "✓" : "☺"}
                       </div>
                       <div style={{ minWidth: 0 }}>
@@ -3084,7 +3125,7 @@ export default function App() {
               const marcado = seleccionadosSinEsp.has(e.id);
               return (
                 <button key={e.id} onClick={() => toggleSeleccionSinEsp(e.id)}
-                  style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "10px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: marcado ? "#E6F1FB" : "transparent", cursor: "pointer", textAlign: "left" }}>
+                  style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "10px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: marcado ? "var(--tint-info)" : "transparent", cursor: "pointer", textAlign: "left" }}>
                   <div style={{
                     width: 20, height: 20, borderRadius: "50%", flexShrink: 0,
                     border: `1.5px solid ${marcado ? "var(--pine)" : "var(--line)"}`,

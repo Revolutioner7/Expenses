@@ -216,7 +216,7 @@ export function Onboarding({ startStep, onDone, bancos, masUsadoBancoId, onAddBa
                     onSelect={(id) => { setBancoId(id); setMostrarPicker(false); }} onAddNuevo={onAddBanco} />
                 </div>
               ) : (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 14px", borderRadius: 12, background: "#E6F1FB", marginTop: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 14px", borderRadius: 12, background: "var(--tint-info)", marginTop: 12 }}>
                   <span style={{ fontSize: 16 }}>{bancoElegido ? bancoElegido.name : "¿De qué banco?"}</span>
                   <button className="cg-vermas" onClick={() => setMostrarPicker(true)}>{bancoElegido ? "cambiar" : "elegir"}</button>
                 </div>

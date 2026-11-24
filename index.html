@@ -6,7 +6,9 @@
 <title>Dineriko</title>
 
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#ECF6EF">
+<meta name="theme-color" content="#EEF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1116" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="Control de gastos e ingresos mensuales, sin conexión y sin cuentas.">
 
 <!-- ⚠️ Sustituye REEMPLAZA-ESTO por el subdominio real una vez despliegues el Worker (ver WORKER.md).
@@ -21,22 +23,19 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./icon-192.png">
 
-<link rel="preload" href="./font-karla.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./font-mono-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=15">
+<link rel="preload" href="./font-host.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css?v=18">
 
 <style>
-  html, body { margin: 0; padding: 0; background: #ECF6EF; }
-  body { font-family: 'Karla', system-ui, -apple-system, sans-serif; }
-  #boot {
-    min-height: 100vh; display: grid; place-items: center;
-    color: #5F6F68; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
-  }
+  html, body { margin: 0; padding: 0; background: #EEF0F3; }
+  body { font-family: 'Host Grotesk', system-ui, -apple-system, sans-serif; }
+  #boot { min-height: 100vh; display: grid; place-items: center; color: #5B6170; font-size: 15px; }
+  @media (prefers-color-scheme: dark) { html, body { background: #0F1116; } #boot { color: #949BAB; } }
 </style>
 </head>
 <body>
   <div id="root"><div id="boot">Abriendo Dineriko…</div></div>
   <!-- boot.js elige entre bundle.js (estable) y bundle-beta.js (beta), ver src/lib/canal.js -->
-  <script src="./boot.js?v=15"></script>
+  <script src="./boot.js?v=18"></script>
 </body>
 </html>

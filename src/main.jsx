@@ -3,8 +3,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import { pedirPersistencia } from "./lib/storage.js";
 import { esNativo } from "./lib/nativo.js";
+import { aplicarTema, temaActual } from "./lib/tema.js";
 
 pedirPersistencia();
+aplicarTema(temaActual()); // por si se abre sin pasar por boot.js (app de iPhone)
 
 createRoot(document.getElementById("root")).render(<App />);
 

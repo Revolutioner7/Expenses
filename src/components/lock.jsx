@@ -133,7 +133,7 @@ export function SecuritySheet({ mode, onEnable, onDisable, onBackup, onClose }) 
             el dispositivo. Sirve un PIN de números o una frase; una frase de varias palabras es
             mucho más difícil de adivinar.
           </p>
-          <div className="cg-card" style={{ background: "#FDF6E7", borderColor: "#EBD9AE", padding: 13 }}>
+          <div className="cg-card" style={{ background: "var(--tint-warn)", borderColor: "var(--warn-line)", padding: 13 }}>
             <b style={{ fontSize: 13.5 }}>Si la olvidas, los datos no se recuperan.</b>
             <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "6px 0 10px", lineHeight: 1.5 }}>
               No hay servidor ni correo de recuperación. Guarda una copia antes, y apunta la

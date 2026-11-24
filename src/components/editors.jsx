@@ -53,8 +53,8 @@ export function CategoryEditor({ category, onSave, onDelete, onClose, expenseCou
       </div>
 
       {parecidoAAhorro && (
-        <div className="cg-card" style={{ background: "#FBEFDA", margin: "10px 0 0" }}>
-          <p style={{ fontSize: 13, margin: 0, color: "#6B4816" }}>
+        <div className="cg-card" style={{ background: "var(--tint-warn)", margin: "10px 0 0" }}>
+          <p style={{ fontSize: 13, margin: 0, color: "var(--warn-ink)" }}>
             Esto suena a un fondo de ahorro. Para que tenga seguimiento de verdad (importe, plazo y aviso de
             si es alcanzable), créalo como una meta en la pestaña Metas en vez de una categoría suelta.
           </p>
@@ -92,7 +92,7 @@ export function CategoryEditor({ category, onSave, onDelete, onClose, expenseCou
             <button key={c} onClick={() => setColor(c)} aria-label={`Color ${c}`}
               style={{
                 width: 28, height: 28, borderRadius: 8, background: c, cursor: "pointer",
-                border: color === c ? "2px solid #101A18" : "1px solid rgba(0,0,0,.1)",
+                border: color === c ? "2px solid var(--ink)" : "1px solid rgba(0,0,0,.1)",
                 outlineOffset: 2,
               }} />
           ))}
@@ -329,7 +329,7 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "0 0 14px" }}>
             Reduciendo todo esto, te sobran {eur(sumaDeseoTotal)} €/mes más para la meta.
           </p>
-          <div className="cg-card" style={{ background: "#E6F1FB", marginBottom: 14 }}>
+          <div className="cg-card" style={{ background: "var(--tint-info)", marginBottom: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
               <span style={{ fontSize: 12.5, color: "var(--muted)" }}>Plazo ajustado</span>
               <span style={{ fontFamily: "var(--mono)", fontSize: 13, fontWeight: 500 }}>{plazoCombinado} {plazoCombinado === 1 ? "mes" : "meses"}</span>
@@ -345,7 +345,7 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
           </div>
         </div>
       ) : cuotaNum > 0 && (
-        <div className="cg-card" style={{ background: factible ? "#E6F1FB" : "#FBEFDA", margin: "4px 0 12px" }}>
+        <div className="cg-card" style={{ background: factible ? "var(--tint-info)" : "var(--tint-warn)", margin: "4px 0 12px" }}>
           <p style={{ fontWeight: 500, margin: "0 0 4px" }}>
             Cuota necesaria: {eur(cuotaNum)} €/mes
           </p>
@@ -358,7 +358,7 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
               <p style={{ fontSize: 13, color: "var(--muted)", margin: "0 0 8px" }}>
                 No cabe del todo — faltarían unos {eur(gap)} € al mes.
               </p>
-              <div className="cg-card" style={{ background: "#FBEFDA", padding: "10px 12px", marginBottom: 8 }}>
+              <div className="cg-card" style={{ background: "var(--tint-warn)", padding: "10px 12px", marginBottom: 8 }}>
                 <p style={{ fontSize: 13, fontWeight: 500, margin: 0 }}>
                   Si reduces estos gastos, tendrías {eur(totalRecortes)} €/mes de margen
                 </p>

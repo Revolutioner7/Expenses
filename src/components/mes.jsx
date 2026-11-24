@@ -123,7 +123,7 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
       <div style={{ marginTop: 12 }}>
         <span className="cg-lab">Forma de pago</span>
         {formaPagoEsExplicita && !formaPagoExpandida ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "#E6F1FB", marginTop: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "var(--tint-info)", marginTop: 6 }}>
             <span style={{ fontSize: 14 }}>
               {formaPago === "efectivo" ? "Efectivo"
                 : formaPago === "bizum" ? "Bizum/Transferencia"
@@ -148,7 +148,7 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
                     onSelect={(id) => { setBancoId(id); setMostrarPicker(false); }} onAddNuevo={onAddBanco} />
                 </div>
               ) : (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "#E6F1FB", marginTop: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 10, background: "var(--tint-info)", marginTop: 8 }}>
                   <span style={{ fontSize: 14 }}>{bancoElegido ? bancoElegido.name : "Elige tu banco…"}</span>
                   <button className="cg-vermas" onClick={() => setMostrarPicker(true)}>cambiar</button>
                 </div>
@@ -264,7 +264,7 @@ export function Donut({ slices, total, onPick }) {
     <div className="cg-donut">
       <svg viewBox="0 0 200 200" role="img"
         aria-label={`Reparto del gasto: ${arcs.map((a) => `${a.name} ${Math.round(a.frac * 100)}%`).join(", ")}`}>
-        <circle cx="100" cy="100" r={R} fill="none" stroke="#E7EBE4" strokeWidth={SW} />
+        <circle cx="100" cy="100" r={R} fill="none" stroke="var(--track)" strokeWidth={SW} />
         <g transform="rotate(-90 100 100)">
           {arcs.map((a) => {
             const len = Math.max(a.frac * C - (slices.length > 1 ? 1.6 : 0), 0.8);

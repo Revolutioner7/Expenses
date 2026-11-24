@@ -4,6 +4,12 @@
    La "?v=" de su propia etiqueta <script> se reutiliza para los bundles, así la caché se
    invalida con un solo número (el mismo que CACHE en sw.js). */
 (function () {
+  // tema elegido en Ajustes (ver src/lib/tema.js): se pinta ya, antes de React, para que no parpadee
+  try {
+    var tema = window.localStorage.getItem("dineriko-tema");
+    if (tema === "claro" || tema === "oscuro") document.documentElement.setAttribute("data-tema", tema);
+  } catch (e) {}
+
   var canal = "estable";
   try { if (window.localStorage.getItem("dineriko-canal") === "beta") canal = "beta"; } catch (e) {}
 

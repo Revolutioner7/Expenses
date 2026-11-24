@@ -228,7 +228,7 @@ export function Forecast({ monthKey, months, recurring, categories }) {
         </div>
       ))}
 
-      <div className="cg-fcast" style={{ background: left < 0 ? "#F7E9E6" : "#EAF0E8" }}>
+      <div className="cg-fcast" style={{ background: left < 0 ? "var(--tint-bad)" : "var(--tint-sel)" }}>
         <span className="cg-eyebrow">{left < 0 ? "Te faltarían" : "Te sobrarían"}</span>
         <b style={{ color: left < 0 ? "var(--red)" : "var(--pine)" }}>{eur(Math.abs(left))} €</b>
       </div>

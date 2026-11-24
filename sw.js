@@ -1,5 +1,5 @@
 /* Dineriko — funciona sin conexión */
-const CACHE = 'dineriko-v15';
+const CACHE = 'dineriko-v18';
 const SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   './apple-touch-icon.png',
   './hucha-d.png',
   './gastos-periodicos.png',
+  './font-host.woff2',
   './font-bricolage.woff2',
   './font-karla.woff2',
   './font-mono-400.woff2',

@@ -2357,3 +2357,116 @@ describe("Canal beta (v10)", () => {
     expect(window.localStorage.getItem("dineriko-canal")).toBeNull();
   });
 });
+
+
+describe("Tema en Ajustes (rediseño)", () => {
+  const ONB = { seedOnboard: { done: true, installId: "x", avisoActualizacionVisto: true } };
+  const seed = () => ({ version: 8, categories: CATS, learned: {}, recurring: [], metas: [],
+    months: { "2026-08": { expenses: [], incomes: [] } } });
+  const abrirVista = async () => {
+    await act(async () => { click([...document.querySelectorAll(".cg-tab")].find((t) => t.textContent === "Ajustes")); });
+    await act(async () => { click([...document.querySelectorAll("button")].find((b) => b.textContent.includes("Cómo se ve la app"))); });
+  };
+  const botonTema = (label) => [...document.querySelectorAll(".cg-tema button")].find((b) => b.textContent === label);
+  beforeEach(() => { window.localStorage.clear(); document.documentElement.removeAttribute("data-tema"); });
+
+  it("por defecto está en Automático y no fuerza ningún tema", async () => {
+    await montar(seed(), ONB);
+    await abrirVista();
+    expect(botonTema("Automático").className).toContain("on");
+    expect(document.documentElement.getAttribute("data-tema")).toBeNull();
+  });
+
+  it("elegir Oscuro lo aplica y lo guarda; volver a Automático lo quita", async () => {
+    await montar(seed(), ONB);
+    await abrirVista();
+    await act(async () => { click(botonTema("Oscuro")); });
+    expect(document.documentElement.getAttribute("data-tema")).toBe("oscuro");
+    expect(window.localStorage.getItem("dineriko-tema")).toBe("oscuro");
+    expect(botonTema("Oscuro").className).toContain("on");
+    await act(async () => { click(botonTema("Automático")); });
+    expect(document.documentElement.getAttribute("data-tema")).toBeNull();
+    expect(window.localStorage.getItem("dineriko-tema")).toBeNull();
+  });
+
+  it("el tema no se mete en los datos (no viaja con la cuenta ni con las copias)", async () => {
+    const disco = await montar(seed(), ONB);
+    await abrirVista();
+    await act(async () => { click(botonTema("Claro")); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(disco["cuaderno-gastos-v1"] || "").not.toContain("tema");
+  });
+});
+
+
+describe("Ritmo del mes en el disponible (rediseño)", () => {
+  // fecha fija del archivo: 15 de agosto de 2026, día 15 de 31 → ha pasado el 48 % del mes
+  const ONB = { seedOnboard: { done: true, installId: "x", avisoActualizacionVisto: true } };
+  const seed = (gasto, extra = {}) => ({ version: 8, categories: CATS, learned: {}, recurring: [], metas: [], ...extra,
+    months: { "2026-08": {
+      incomes: [{ id: "i1", label: "Nómina", amount: 2000, date: "2026-08-01" }],
+      expenses: gasto ? [{ id: "e1", name: "Compra", amount: gasto, categoryId: "super", date: "2026-08-10", time: "10:00" }] : [],
+    } } });
+
+  it("gastando menos de lo que va de mes: barra con la marca de hoy y 'Vas por delante'", async () => {
+    await montar(seed(500), ONB);
+    expect(document.querySelector(".cg-pace")).not.toBeNull();
+    expect(document.querySelector(".cg-pace-today").textContent).toBe("Hoy, día 15");
+    const frase = document.querySelector(".cg-pace-text").textContent;
+    expect(frase).toContain("Ha pasado el 48 % del mes y llevas gastado el 25 % de lo que ha entrado.");
+    expect(frase).toContain("Vas por delante.");
+  });
+
+  it("gastando más de lo que ha entrado, la frase del ritmo lo dice", async () => {
+    await montar(seed(2100, {}), ONB);
+    // 2.000 recibidos - 2.100 gastados - 50 apartados → en negativo
+    await act(async () => {});
+    expect(document.querySelector(".cg-pace-text").textContent).toContain("Ya ha salido más de lo que ha entrado.");
+  });
+
+  it("con ahorro y en negativo: 'apartado' sin 🎉; con ahorro y en positivo: 'ahorrado 🎉'", async () => {
+    const conAhorro = (gasto) => {
+      const s = seed(gasto);
+      s.months["2026-08"].expenses.push({ id: "a1", name: "A la hucha", amount: 50, categoryId: "ahorro", date: "2026-08-02", time: "09:00" });
+      return s;
+    };
+    await montar(conAhorro(2100), ONB);
+    let cabecera = document.querySelector(".cg-sub").textContent;
+    expect(cabecera).toContain("50,00 apartado");
+    expect(cabecera).not.toContain("🎉");
+    act(() => root.unmount()); root = createRoot(div);
+
+    await montar(conAhorro(500), ONB);
+    cabecera = document.querySelector(".cg-sub").textContent;
+    expect(cabecera).toContain("50,00 ahorrado 🎉");
+  });
+
+  it("con el número grande en 'Gastado' y en negativo, la línea de abajo lleva el signo menos", async () => {
+    await montar(seed(2100, { heroModo: "gastado" }), ONB);
+    const cabecera = document.querySelector(".cg-sub").textContent;
+    expect(cabecera).toContain("-100,00 disponible"); // 2.000 recibidos - 2.100 gastados
+    act(() => root.unmount()); root = createRoot(div);
+
+    await montar(seed(500, { heroModo: "gastado" }), ONB);
+    expect(document.querySelector(".cg-sub").textContent).toContain("1.500,00 disponible");
+  });
+
+  it("gastando más deprisa que el calendario, lo dice", async () => {
+    await montar(seed(1500), ONB);
+    expect(document.querySelector(".cg-pace-text").textContent).toContain("Vas más deprisa que el calendario.");
+  });
+
+  it("sin ingresos, con los importes ocultos o mirando otro mes, no sale", async () => {
+    await montar({ ...seed(0), months: { "2026-08": { incomes: [], expenses: [] } } }, ONB);
+    expect(document.querySelector(".cg-pace")).toBeNull();
+    act(() => root.unmount()); root = createRoot(div);
+
+    await montar(seed(500, { hideBalance: true }), ONB);
+    expect(document.querySelector(".cg-pace")).toBeNull();
+    act(() => root.unmount()); root = createRoot(div);
+
+    await montar(seed(500), ONB);
+    await act(async () => { click(document.querySelector('[aria-label="Mes anterior"]')); });
+    expect(document.querySelector(".cg-pace")).toBeNull();
+  });
+});

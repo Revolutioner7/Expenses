@@ -10,7 +10,7 @@ const destino = path.join(raiz, "www");
 const archivos = [
   "index.html", "boot.js", "bundle.js", "styles.css",
   "apple-touch-icon.png", "icon-192.png", "icon-512.png", "hucha-d.png", "gastos-periodicos.png",
-  "font-bricolage.woff2", "font-karla.woff2", "font-mono-400.woff2", "font-mono-500.woff2", "font-mono-600.woff2",
+  "font-host.woff2", "font-bricolage.woff2", "font-karla.woff2", "font-mono-400.woff2", "font-mono-500.woff2", "font-mono-600.woff2",
 ];
 
 fs.rmSync(destino, { recursive: true, force: true });

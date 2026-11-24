@@ -43,7 +43,11 @@ export function ExpandableList({ items, expanded, onToggle, renderItem }) {
 export function CoachBox({ msg }) {
   return (
     <div className="cg-coachbox">
-      <div className="cg-coachicon"><i className="ti ti-trending-up" aria-hidden="true"></i></div>
+      <div className="cg-coachicon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 17l6-6 4 4 8-8" /><path d="M14 7h7v7" />
+        </svg>
+      </div>
       <span>{msg}</span>
     </div>
   );
@@ -208,20 +212,20 @@ export function MetaRow({ meta, cat, aportado, onOpen, onToggleRecorte }) {
           <span className="cg-pct" style={{ fontFamily: "var(--mono)" }}>{pct.toFixed(0)}%</span>
         </div>
         <div className="cg-track">
-          <div className="cg-fill" style={{ width: `${pct}%`, background: meta.tipo === "objetivo" ? "#D99A2B" : "var(--pine)" }} />
+          <div className="cg-fill" style={{ width: `${pct}%`, background: meta.tipo === "objetivo" ? "var(--saffron)" : "var(--pine)" }} />
         </div>
         <div className="cg-meta">
           {eurFmt(aportado)} € de {eurFmt(meta.total)} € {meta.tipo === "objetivo" ? "ahorrado" : "pagado"}
           {cuota != null ? ` · ${eurFmt(cuota)} €/mes · ${meta.plazoMeses} ${meta.plazoMeses === 1 ? "mes" : "meses"}` : ""}
         </div>
         {fraseMeta && (
-          <div style={{ fontSize: 12, color: "#8B6A1F", marginTop: 4, fontWeight: 500 }}>{fraseMeta}</div>
+          <div style={{ fontSize: 12, color: "var(--warn-ink)", marginTop: 4, fontWeight: 500 }}>{fraseMeta}</div>
         )}
       </button>
 
       {items.length > 0 && (
         <div style={{ borderTop: "0.5px solid var(--line)", marginTop: 8, paddingTop: 8 }}>
-          <p style={{ fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.04em", margin: "0 0 6px" }}>
+          <p style={{ fontSize: 13, fontWeight: 500, color: "var(--muted)", margin: "0 0 6px" }}>
             Gastos a reducir
           </p>
           {visibles.map((r) => (
@@ -275,7 +279,7 @@ export function FormaPagoToggle({ formaPago, onEfectivo, onBizum, onTarjeta, onD
     flex: "1 1 calc(50% - 4px)", minWidth: 0, padding: "8px 6px", borderRadius: 10, fontSize: 12.5, textAlign: "center", cursor: "pointer",
     display: "flex", alignItems: "center", justifyContent: "center", gap: 4, color: "var(--ink)",
   };
-  const activo = { background: "#EAF0E8", border: "1.5px solid var(--pine)" };
+  const activo = { background: "var(--tint-sel)", border: "1.5px solid var(--pine)" };
   const inactivo = { background: "var(--card)", border: "1px solid var(--line)" };
   const Check = () => <i className="ti ti-check" style={{ fontSize: 13, color: "var(--pine)" }} aria-hidden="true"></i>;
   return (
@@ -383,7 +387,7 @@ export function GrupoAjustes({ id, icono, titulo, resumen, abierto, onToggle, ch
   return (
     <div className="cg-card" style={{ padding: 0, overflow: "hidden" }}>
       <button onClick={() => onToggle(isOpen ? null : id)}
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", background: isOpen ? "#EAF0E8" : "transparent", border: 0, cursor: "pointer", textAlign: "left" }}>
+        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", background: isOpen ? "var(--tint-sel)" : "transparent", border: 0, cursor: "pointer", textAlign: "left" }}>
         <i className={`ti ${icono}`} style={{ fontSize: 18, color: isOpen ? "var(--pine)" : "var(--muted)" }} aria-hidden="true"></i>
         <span style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", flex: 1 }}>{titulo}</span>
         {!isOpen && resumen && (
@@ -533,7 +537,7 @@ export function BancoPicker({ bancos, masUsadoId, selectedId, onSelect, onAddNue
             )
           ) : resultados.map((b) => (
             <button key={b.id} onClick={() => onSelect(b.id)}
-              style={{ display: "flex", alignItems: "center", width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === b.id ? "#EAF0E8" : "transparent", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
+              style={{ display: "flex", alignItems: "center", width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === b.id ? "var(--tint-sel)" : "transparent", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
               {b.name}
             </button>
           ))}
@@ -552,7 +556,7 @@ export function BancoPicker({ bancos, masUsadoId, selectedId, onSelect, onAddNue
       <div style={{ borderRadius: 10, overflow: "hidden", border: "0.5px solid var(--line)" }}>
         {masUsado && (
           <button onClick={() => onSelect(masUsado.id)}
-            style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === masUsado.id ? "#EAF0E8" : "#EAF0E8", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
+            style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === masUsado.id ? "var(--tint-sel)" : "var(--tint-sel)", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
             <span style={{ flex: 1 }}>{masUsado.name}</span>
             <span style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--muted)" }}>Más utilizado</span>
             {selectedId === masUsado.id && <i className="ti ti-check" style={{ fontSize: 16, color: "var(--pine)" }} aria-hidden="true"></i>}
@@ -560,7 +564,7 @@ export function BancoPicker({ bancos, masUsadoId, selectedId, onSelect, onAddNue
         )}
         {visibles.map((b) => (
           <button key={b.id} onClick={() => onSelect(b.id)}
-            style={{ display: "flex", alignItems: "center", width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === b.id ? "#EAF0E8" : "transparent", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
+            style={{ display: "flex", alignItems: "center", width: "100%", padding: "11px 12px", border: 0, borderBottom: "0.5px solid var(--line)", background: selectedId === b.id ? "var(--tint-sel)" : "transparent", fontSize: 14, textAlign: "left", cursor: "pointer" }}>
             {b.name}
           </button>
         ))}
