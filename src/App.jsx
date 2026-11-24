@@ -21,6 +21,8 @@ import { esNativo, borrarSecretoBio, programarRecordatorio, quitarRecordatorio, 
 import { fechaAviso, tocaAviso, TEXTO_AVISO, DIAS_ENTRE_AVISOS } from "./lib/avisoCuenta.js";
 import { canalActual, betaDesbloqueada, desbloquearBeta, cambiarCanal, TOQUES_PARA_DESBLOQUEAR } from "./lib/canal.js";
 import { cuotaPorId, mediaIngresosMensual, configPorDefecto, partesParaMetas, aplicarIngresoAMetas, quitarIngresoDeMetas, ingresoEnMetas } from "./lib/autonomo.js";
+import { AvisoReparto } from "./components/reparto.jsx";
+import { filasReparto, aplicarReparto } from "./lib/reparto.js";
 import { AjustesAutonomo, ImpuestosTrimestreCard, OfertaMetasAutonomo } from "./components/autonomo.jsx";
 
 import { EyeIcon, ExpandableList, CoachBox, AvisoActualizacionCard, AvisoGastosPeriodicosCard, AjusteSaldoCard, MetaRow, BancoPicker, FormaPagoToggle, GrupoAjustes, Sheet, BulkFormaPagoPicker, BulkFechaHoraPicker, SwipeableRow, CatMark, MenuOrdenar, MenuFiltrar } from "./components/ui.jsx";
@@ -38,6 +40,7 @@ export default function App() {
   const [tab, setTab] = useState("gastos");
   const [sheet, setSheet] = useState(null); // {type:'cat'|'expense', payload}
   const [ofertaAutonomo, setOfertaAutonomo] = useState(null); // ingresos de autónomo que se ofrecen apartar en Metas
+  const [avisoReparto, setAvisoReparto] = useState(null); // {ingreso, filas}: lo que toca apartar al anotar un ingreso
   const firstSave = useRef(true);
   const timer = useRef(null);
   const [locked, setLocked] = useState(false);
@@ -356,7 +359,14 @@ export default function App() {
   });
   const addIncome = (inc) => {
     mutMonth((m) => ({ ...m, incomes: [...m.incomes, inc] }));
-    if (data?.autonomo?.activo && partesParaMetas(inc, data.autonomo, mediaMensual).length > 0) setOfertaAutonomo([inc]);
+    // solo avisa de lo que el usuario ha activado: impuestos de autónomo y metas con recordatorio
+    const filas = filasReparto(inc, data, metaProgreso, mediaMensual);
+    if (filas.length > 0) setAvisoReparto({ ingreso: inc, filas });
+  };
+  const repartoHecho = (filasMarcadas) => {
+    const inc = avisoReparto?.ingreso;
+    setAvisoReparto(null);
+    if (inc && filasMarcadas.length > 0) setData((d) => aplicarReparto(d, inc, filasMarcadas, todayISO(), uid));
   };
   const updateIncome = (inc) => setData((d) => {
     const target = inc.date.slice(0, 7); // si cambias la fecha, se muda de mes
@@ -2992,6 +3002,11 @@ export default function App() {
       {ofertaAutonomo && (
         <OfertaMetasAutonomo ingresos={ofertaAutonomo} partesDe={partesAutonomo}
           onSi={() => apartarEnMetas(ofertaAutonomo)} onNo={() => setOfertaAutonomo(null)} />
+      )}
+
+      {avisoReparto && (
+        <AvisoReparto ingreso={avisoReparto.ingreso} filas={avisoReparto.filas}
+          onHecho={repartoHecho} onNo={() => setAvisoReparto(null)} />
       )}
 
       {mostrarOfertaMasivaMiniMetas && (

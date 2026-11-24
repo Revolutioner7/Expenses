@@ -1147,6 +1147,32 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
   - Colchón opcional (vacaciones, bajas, meses flojos), % que elige el usuario.
   - Cuota de autónomo y gestoría NO van a metas: ya son fijos (evitar contarlos dos veces).
 
+- **Aviso de reparto al anotar un ingreso** (24 nov, **construido en beta**, caché v16): al anotar un
+  ingreso a mano sale la hoja "Toca apartar" con lo que toca mover, pero **solo de lo que el usuario
+  ha decidido**: (1) los impuestos de autónomo (trimestre, renta, colchón, las mismas partes de
+  `partesParaMetas`) si tiene Soy autónomo activado, y (2) cada meta de ahorro (`tipo:"objetivo"`)
+  que al crearla o editarla tenga **"¿Te lo recuerdo cada mes cuando ingreses?" = Sí**
+  (`meta.recordarAlIngresar`, desactivado por defecto, editable en el editor de la meta). La cuota
+  de cada meta es la misma que enseña `MetaRow`: (total − aportado) / plazoMeses. No avisa de
+  deudas, metas de autónomo ni mini-metas de fijos periódicos. Los ingresos fijos que se anotan
+  solos no disparan la hoja (igual que antes con la oferta de autónomo).
+  - **Es solo un aviso**: el dinero lo mueve el usuario en su banco. Cada fila lleva casilla
+    (marcada por defecto); "Ya lo he movido (X €)" anota **un gasto por fila marcada** con
+    `name: "Apartado · <meta>"` y `apartadoDe: "meta:<id>"` / `"aut:<clave>"`, con la fecha del
+    ingreso (o hoy si es futura). "Aún no" cierra sin anotar nada.
+  - **Decisión de diseño**: el gasto va a la **categoría de la propia meta** (bucket `ahorro`), no
+    a una categoría "Apartado" suelta, para que la barra de la meta suba de verdad. Al ser de ahorro,
+    sale del disponible pero **no cuenta como gasto** en estadísticas (regla de oro 4 intacta). Para
+    autónomo, `apartarPartes` (en `src/lib/autonomo.js`) crea o suma a las metas de impuestos solo
+    de las filas marcadas; `aplicarIngresoAMetas` ahora es quitar + `apartarPartes`.
+  - Una meta ya apartada en el mes del ingreso (gasto con su `apartadoDe`) no vuelve a salir con el
+    siguiente ingreso de ese mes. Código: `src/lib/reparto.js` (`filasReparto`, `aplicarReparto`,
+    `cuotaMeta`), `src/components/reparto.jsx` (`AvisoReparto`), disparo en `addIncome` de App.
+  - La hoja "¿Lo apartamos en Metas?" sigue existiendo, pero ya solo desde el botón "Apartar en
+    Metas" de la tarjeta del trimestre (ya no salta al guardar el ingreso: la sustituye este aviso).
+  - Sin migración: `recordarAlIngresar` y `apartadoDe` son campos opcionales; su ausencia = apagado.
+    Sin cambios de privacidad. Pruebas: `tests/reparto.test.jsx` (14).
+
 - **Fijos con fecha de fin** (1 nov, **construido en beta**: `r.hasta` 'AAAA-MM', `dueIn` y `pagosRestantes` en utils, limpieza en `autoApplyAll`): campo opcional "Finaliza en" al crear o
   editar un fijo (caso real: un depósito que se paga 3 meses). En blanco = sin fin, no bloquea
   guardar. Hoy `recurring` no tiene ningún campo de fin; `dueIn()` debería dejar de anotarlo pasado

@@ -211,19 +211,24 @@ export function quitarIngresoDeMetas(d, incomeId) {
   return { ...d, metas, categories };
 }
 
-/* suma las partes de un ingreso a sus metas, creándolas si hace falta. Si el ingreso ya había
-   aportado, se sustituye (no se cuenta dos veces). nuevoId genera ids. */
-export function aplicarIngresoAMetas(d, incomeId, partes, hoyISO, nuevoId) {
-  let out = quitarIngresoDeMetas(d, incomeId);
-  let metas = [...(out.metas || [])];
-  let categories = [...out.categories];
+/* suma las partes de un ingreso a sus metas, creándolas si hace falta. Si ese ingreso ya había
+   aportado a una meta, su aporte se sustituye (no se cuenta dos veces); las demás metas no se
+   tocan. Devuelve los datos nuevos y la categoría de cada meta, por clave, para poder anotar
+   en ella el dinero apartado. nuevoId genera ids. */
+export function apartarPartes(d, incomeId, partes, hoyISO, nuevoId) {
+  const metas = [...(d.metas || [])];
+  const categories = [...d.categories];
+  const categorias = {};
+  const redondo = (n) => Math.round(n * 100) / 100;
   for (const p of partes) {
     const i = metas.findIndex((m) => m.autonomo?.clave === p.clave);
     const plazoMeses = p.fechaLimite ? mesesHasta(hoyISO, p.fechaLimite) : null;
     if (i >= 0) {
       const m = metas[i];
-      metas[i] = { ...m, total: Math.round((m.total + p.importe) * 100) / 100, plazoMeses: p.fechaLimite ? plazoMeses : m.plazoMeses,
-        aportes: [...(m.aportes || []), { incomeId, importe: p.importe }] };
+      const previo = (m.aportes || []).find((a) => a.incomeId === incomeId);
+      metas[i] = { ...m, total: redondo(m.total - (previo ? previo.importe : 0) + p.importe), plazoMeses: p.fechaLimite ? plazoMeses : m.plazoMeses,
+        aportes: [...(m.aportes || []).filter((a) => a.incomeId !== incomeId), { incomeId, importe: p.importe }] };
+      categorias[p.clave] = m.categoryId;
       continue;
     }
     const categoryId = nuevoId();
@@ -233,6 +238,12 @@ export function aplicarIngresoAMetas(d, incomeId, partes, hoyISO, nuevoId) {
       recortesPendientes: [], creadoEl: hoyISO, repiteCada: null, cicloDesde: null,
       fechaLimite: p.fechaLimite, autonomo: { clave: p.clave }, aportes: [{ incomeId, importe: p.importe }],
     });
+    categorias[p.clave] = categoryId;
   }
-  return { ...out, metas, categories };
+  return { d: { ...d, metas, categories }, categorias };
+}
+
+/* suma TODAS las partes de un ingreso a sus metas, sustituyendo lo que ese ingreso ya hubiera aportado */
+export function aplicarIngresoAMetas(d, incomeId, partes, hoyISO, nuevoId) {
+  return apartarPartes(quitarIngresoDeMetas(d, incomeId), incomeId, partes, hoyISO, nuevoId).d;
 }
