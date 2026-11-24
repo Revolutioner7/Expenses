@@ -1,12 +1,12 @@
 /* Dineriko — funciona sin conexión */
-const CACHE = 'dineriko-v19';
+const CACHE = 'dineriko-v20';
 const SHELL = [
   './',
   './index.html',
-  './boot.js?v=19',
-  './bundle.js?v=19',
-  './bundle-beta.js?v=19',
-  './styles.css?v=19',
+  './boot.js?v=20',
+  './bundle.js?v=20',
+  './bundle-beta.js?v=20',
+  './styles.css?v=20',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

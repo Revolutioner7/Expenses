@@ -82,6 +82,23 @@ await falla(() => recuperarConCodigo(BASE, email, "0000-0000-0000-0000-0000-0000
 // 9. bloqueo por fuerza bruta
 for (let i = 0; i < 9; i++) { try { await entrarCuenta(BASE, email, "mal" + i); } catch (e) {} }
 await falla(() => entrarCuenta(BASE, email, "contraseña nueva de prueba"), "demasiados-intentos"); ok("tras 10 fallos se bloquea un rato, incluso con la buena");
+
+// 9 bis. el bloqueo es por conexión: el que falla no deja fuera a la persona en la suya
+const desde = (ip, mail) => fetch(BASE + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+  body: JSON.stringify({ email: mail, authKey: "A".repeat(43) }) }).then((r) => r.status);
+for (let i = 0; i < 10; i++) await desde("203.0.113.1", "ana@ejemplo.com");
+assert.equal(await desde("203.0.113.1", "ana@ejemplo.com"), 429);
+assert.equal(await desde("198.51.100.2", "ana@ejemplo.com"), 401); // otra conexión: ni bloqueada (401 = solo clave mala)
+ok("10 fallos desde una conexión no bloquean la cuenta desde otra");
+// y una conexión no puede ir probando cuenta tras cuenta: a los 30 fallos se frena
+for (let i = 0; i < 20; i++) await desde("203.0.113.1", `otra${i}@ejemplo.com`);
+assert.equal(await desde("203.0.113.1", "nueva@ejemplo.com"), 429);
+assert.equal(await desde("198.51.100.2", "nueva@ejemplo.com"), 401);
+ok("una conexión que va probando cuentas se frena a los 30 fallos");
+// en la base de datos no hay ninguna IP legible
+const filas = execSync(`npx wrangler d1 execute dineriko --local --json --command "SELECT email FROM login_attempts" 2>/dev/null`).toString();
+assert.ok(!filas.includes("203.0.113") && !filas.includes("198.51.100") && filas.includes("ip:"));
+ok("las conexiones se guardan solo como huella, nunca la IP");
 execSync(`npx wrangler d1 execute dineriko --local --command "DELETE FROM login_attempts" 2>/dev/null`);
 
 // 10. email ya usado, y borrar la cuenta

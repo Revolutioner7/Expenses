@@ -31,7 +31,9 @@ const MAX_VALOR = 64 * 1024;         // 64 KB por registro
 const MAX_ITEMS = 50000;             // registros por usuario
 const MAX_CAMBIOS = 2000;            // cambios por petición
 const PAGINA = 1000;
-const MAX_FALLOS = 10;               // intentos fallidos de entrar antes de bloquear 15 minutos
+const MAX_FALLOS = 10;               // intentos fallidos por cuenta y conexión antes de bloquear 15 minutos
+const MAX_FALLOS_CUENTA = 100;       // por cuenta desde todas partes: solo lo alcanza un ataque con muchas conexiones
+const MAX_FALLOS_CONEXION = 30;      // por conexión contra cualquier cuenta
 const VENTANA_FALLOS = 15 * 60000;
 
 const te = new TextEncoder();
@@ -125,20 +127,35 @@ async function usuarioDeSesion(req, env) {
   return { userId: s.user_id, tokenHash: th };
 }
 
-/* ── intentos fallidos ── */
-async function comprobarBloqueo(env, email) {
-  const r = await env.DB.prepare("SELECT fails, first_at FROM login_attempts WHERE email = ?").bind(email).first();
-  if (r && r.fails >= MAX_FALLOS && ahora() - r.first_at < VENTANA_FALLOS) throw new Fallo(429, "demasiados-intentos");
+/* ── intentos fallidos ──
+   Se cuentan por cuenta y conexión: quien falla desde su conexión no bloquea a la persona en la suya.
+   La conexión (IP) nunca se guarda: solo una huella con el PEPPER, de la que no se puede sacar. */
+async function clavesFallo(env, req, email) {
+  const ip = req.headers.get("CF-Connecting-IP");
+  if (!ip) return [{ k: email, max: MAX_FALLOS, cuenta: true }]; // sin conexión conocida: como antes, solo por cuenta
+  const huella = (await hmac(env.PEPPER, "ip:" + ip)).slice(0, 22);
+  return [
+    { k: email + "|" + huella, max: MAX_FALLOS, cuenta: true },
+    { k: email, max: MAX_FALLOS_CUENTA, cuenta: true },
+    { k: "ip:" + huella, max: MAX_FALLOS_CONEXION, cuenta: false },
+  ];
 }
-async function anotarFallo(env, email) {
-  const r = await env.DB.prepare("SELECT fails, first_at FROM login_attempts WHERE email = ?").bind(email).first();
-  if (!r || ahora() - r.first_at >= VENTANA_FALLOS) {
-    await env.DB.prepare("INSERT OR REPLACE INTO login_attempts (email, fails, first_at) VALUES (?, 1, ?)").bind(email, ahora()).run();
-  } else {
-    await env.DB.prepare("UPDATE login_attempts SET fails = fails + 1 WHERE email = ?").bind(email).run();
-  }
+async function comprobarBloqueo(env, claves) {
+  const { results } = await env.DB.prepare(`SELECT email, fails FROM login_attempts WHERE first_at > ? AND email IN (${claves.map(() => "?").join(",")})`)
+    .bind(ahora() - VENTANA_FALLOS, ...claves.map((c) => c.k)).all();
+  if (results.some((r) => r.fails >= claves.find((c) => c.k === r.email).max)) throw new Fallo(429, "demasiados-intentos");
 }
-const limpiarFallos = (env, email) => env.DB.prepare("DELETE FROM login_attempts WHERE email = ?").bind(email).run();
+async function anotarFallo(env, claves) {
+  const t = ahora(), viejo = t - VENTANA_FALLOS;
+  await env.DB.batch([
+    // pasados 15 minutos se borran de verdad (las de "Lo he perdido todo" duran un día y las limpia su ruta)
+    env.DB.prepare("DELETE FROM login_attempts WHERE first_at < ? AND email NOT LIKE 'rec:%'").bind(viejo),
+    ...claves.map((c) => env.DB.prepare(`INSERT INTO login_attempts (email, fails, first_at) VALUES (?, 1, ?)
+      ON CONFLICT (email) DO UPDATE SET fails = fails + 1`).bind(c.k, t)),
+  ]);
+}
+// al acertar se borran los de la cuenta, no los de la conexión: así nadie reinicia su cupo entrando en su propia cuenta
+const limpiarFallos = (env, claves) => env.DB.batch(claves.filter((c) => c.cuenta).map((c) => env.DB.prepare("DELETE FROM login_attempts WHERE email = ?").bind(c.k)));
 
 /* ── Apple y Google ── */
 async function identidadDe(env, b) {
@@ -239,10 +256,11 @@ async function entrar(req, env) {
     e = normalizarEmail(b.email);
     u = await env.DB.prepare("SELECT id, email, auth_hash, wrapped FROM users WHERE email = ?").bind(e).first();
   }
-  await comprobarBloqueo(env, e);
+  const claves = await clavesFallo(env, req, e);
+  await comprobarBloqueo(env, claves);
   const prueba = await hmac(env.PEPPER, b.authKey);
-  if (!u || !igual(prueba, u.auth_hash)) { await anotarFallo(env, e); throw new Fallo(401, "credenciales"); }
-  await limpiarFallos(env, e);
+  if (!u || !igual(prueba, u.auth_hash)) { await anotarFallo(env, claves); throw new Fallo(401, "credenciales"); }
+  await limpiarFallos(env, claves);
   // primera vez con Apple/Google en una cuenta que ya existía con su email: queda unida para la próxima
   if (ident && !unida) await unirIdentidad(env, ident, u.id).run();
   return { token: await crearSesion(env, u.id, req), wrapped: JSON.parse(u.wrapped), email: u.email };
@@ -255,12 +273,13 @@ async function recuperar(req, env) {
   const e = normalizarEmail(b.email);
   if (!esB64(b.recAuth, 40, 64) || !esB64(b.salt, 16, 64) || !esB64(b.authKey, 40, 64)) throw new Fallo(400, "datos");
   validarIter(b.iter);
-  await comprobarBloqueo(env, e);
+  const claves = await clavesFallo(env, req, e);
+  await comprobarBloqueo(env, claves);
   const u = await env.DB.prepare("SELECT id, rec_hash, wrapped FROM users WHERE email = ?").bind(e).first();
-  if (!u || !u.rec_hash || !igual(await hmac(env.PEPPER, b.recAuth), u.rec_hash)) { await anotarFallo(env, e); throw new Fallo(401, "credenciales"); }
+  if (!u || !u.rec_hash || !igual(await hmac(env.PEPPER, b.recAuth), u.rec_hash)) { await anotarFallo(env, claves); throw new Fallo(401, "credenciales"); }
   if (!b.wrappedPass) {
     // primer paso: código correcto, se devuelve la llave envuelta para que el dispositivo la abra
-    await limpiarFallos(env, e);
+    await limpiarFallos(env, claves);
     return { wrapped: JSON.parse(u.wrapped) };
   }
   const nueva = validarEnvuelta({ pass: b.wrappedPass }).pass;
@@ -270,7 +289,7 @@ async function recuperar(req, env) {
       .bind(b.salt, b.iter, await hmac(env.PEPPER, b.authKey), JSON.stringify(wrapped), ahora(), u.id),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(u.id),
   ]);
-  await limpiarFallos(env, e);
+  await limpiarFallos(env, claves);
   return { token: await crearSesion(env, u.id, req), wrapped };
 }
 
