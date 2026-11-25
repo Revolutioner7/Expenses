@@ -162,6 +162,7 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
   const [lastEdited, setLastEdited] = useState(null); // 'cuota' | 'plazo' | null
   const [repite, setRepite] = useState(meta?.repiteCada != null);
   const [repiteCadaStr, setRepiteCadaStr] = useState(meta?.repiteCada != null ? String(meta.repiteCada) : "3");
+  const [recordar, setRecordar] = useState(meta?.recordarAlIngresar === true); // aviso de reparto al anotar un ingreso
 
   const cuotaNum = parseAmount(cuotaStr);
   const plazoNum = parseInt(plazoStr, 10);
@@ -242,6 +243,7 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
       creadoEl: meta?.creadoEl || todayISO(),
       repiteCada: (tipo === "objetivo" && repite && parseInt(repiteCadaStr, 10) > 0) ? parseInt(repiteCadaStr, 10) : null,
       cicloDesde: meta?.cicloDesde || null,
+      recordarAlIngresar: tipo === "objetivo" && !meta?.autonomo && !meta?.fijoId && recordar,
     }, categoriaNueva);
     onClose();
   };
@@ -312,6 +314,21 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
               Al completarla, se reinicia sola a 0 € con una cuota nueva — para ahorros que se repiten, como una escapada cada trimestre.
             </p>
           )}
+        </div>
+      )}
+
+      {tipo === "objetivo" && !meta?.autonomo && !meta?.fijoId && (
+        <div style={{ marginBottom: 12 }}>
+          <p style={{ fontSize: 14, fontWeight: 600, margin: "0 0 6px" }}>¿Te lo recuerdo cada mes cuando ingreses?</p>
+          <div className="cg-toggle" role="radiogroup" aria-label="Recordar al ingresar">
+            <button type="button" className={recordar ? "on" : ""} role="radio" aria-checked={recordar} onClick={() => setRecordar(true)}>Sí</button>
+            <button type="button" className={!recordar ? "on" : ""} role="radio" aria-checked={!recordar} onClick={() => setRecordar(false)}>No</button>
+          </div>
+          <p className="cg-hint" style={{ marginTop: 4, marginBottom: 0 }}>
+            {recordar
+              ? "Al anotar un ingreso te diré cuánto toca apartar para esta meta, según su mensualidad. Lo mueves tú y me dices que ya está."
+              : "Sin aviso. Puedes cambiarlo aquí cuando quieras."}
+          </p>
         </div>
       )}
 
