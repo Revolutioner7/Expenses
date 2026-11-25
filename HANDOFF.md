@@ -1197,6 +1197,23 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
   pero saca la foto del dispositivo y tiene coste: rompe el principio 1. Pendiente de Rodrigo:
   si basta con iPhone primero y si se guarda la foto o solo los datos.
 
+- **Gastos compartidos con la pareja, "a lo Tricount"** (25 nov, apunte de Rodrigo, **sin construir**,
+  espera su orden y sus respuestas): opcional, solo para quien lo active (apagado por defecto, como el
+  resto). Lo que pide: marcar un gasto como compartido (ej. supermercado al 50 % con su pareja),
+  repartido por **porcentajes o por importes**; un apartado de **saldos** para ver quién debe a
+  quién; y poder **automatizarlo cada mes** para luz, agua y gas, que se reparten en proporción a los
+  sueldos de cada uno, y esos sueldos cambian de un mes a otro.
+  - Propuesta de Claude (sin decidir): empezar con dos personas y sin servidor, todo en la app de
+    Rodrigo (principio 1). La pareja no necesita la app: el saldo se calcula con lo que él anota y
+    se le puede enseñar o mandar como texto ("este mes me debes X €"). Las liquidaciones ("me ha
+    pasado 80 €") se anotan aparte y no cuentan como ingreso. Tricount de verdad sincroniza entre
+    móviles, y eso exigiría servidor y romper el principio 1: queda fuera de esta primera versión.
+    El modelo de datos debería admitir más de dos personas para crecer sin migrar a la fuerza.
+  - Decisiones abiertas de Rodrigo: (1) si en estadísticas y disponible cuenta solo su parte o el
+    total pagado; (2) cómo entra el sueldo de ella cada mes (lo escribe él, o un porcentaje fijo
+    hasta que cambie); (3) si los recibos variables se anotan solos con un importe o la app
+    pregunta cada mes cuánto han venido; (4) solo pareja o también amigos y viajes.
+
 ### Ronda del 27 de octubre de 2026
 - Canal beta construido y publicado (caché `dineriko-v10`, 126 pruebas en verde). `bundle-beta.js` arranca idéntico a `bundle.js`.
 - Siguiente en cola, aprobada por Rodrigo: función "Soy autónomo" (cuestionario de sí/no en Ajustes, cuota de autónomo en desplegable filtrable con tarifa plana de 80 € más los 15 tramos de 2026, reserva de IRPF e IVA por ingreso sobre el umbral, tarjeta "Impuestos del trimestre", fijos de cuota y gestoría). Genérica, con valores por defecto deducidos de las respuestas. Llega primero por el canal beta.
