@@ -1214,6 +1214,18 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
     hasta que cambie); (3) si los recibos variables se anotan solos con un importe o la app
     pregunta cada mes cuánto han venido; (4) solo pareja o también amigos y viajes.
 
+- **Añadir gastos con Siri** (5 dic, apunte de Rodrigo, sin construir): decir "añadir gasto a
+  Dineriko de 4,73 en Supermercado". Solo en la app de iPhone (la web no tiene Siri). Cómo:
+  App Intent nativo en Swift ("Añadir gasto" con importe, categoría y concepto opcional).
+  Limitación de Apple: la frase fija de Siri tiene que llevar el nombre de la app y puede llevar
+  la categoría, pero no un número; el importe lo pregunta Siri ("¿Cuánto?") si no se entiende
+  de la frase. Con Apple Intelligence en iPhones compatibles la frase libre entera puede funcionar.
+  Encaje con el cifrado: el atajo no puede abrir los datos cifrados sin la app, así que deja el
+  gasto en una cola local del iPhone y la app lo cifra y lo anota al abrirse (o abre la app al
+  terminar). Para que Siri conozca las categorías, sus nombres tienen que estar en el iPhone sin
+  cifrar (solo los nombres, nunca importes). Pendiente de Rodrigo: si acepta eso y si el gasto
+  debe aparecer sin abrir la app.
+
 ### Ronda del 27 de octubre de 2026
 - Canal beta construido y publicado (caché `dineriko-v10`, 126 pruebas en verde). `bundle-beta.js` arranca idéntico a `bundle.js`.
 - Siguiente en cola, aprobada por Rodrigo: función "Soy autónomo" (cuestionario de sí/no en Ajustes, cuota de autónomo en desplegable filtrable con tarifa plana de 80 € más los 15 tramos de 2026, reserva de IRPF e IVA por ingreso sobre el umbral, tarjeta "Impuestos del trimestre", fijos de cuota y gestoría). Genérica, con valores por defecto deducidos de las respuestas. Llega primero por el canal beta.
