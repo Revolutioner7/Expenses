@@ -1223,8 +1223,9 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
   Encaje con el cifrado: el atajo no puede abrir los datos cifrados sin la app, así que deja el
   gasto en una cola local del iPhone y la app lo cifra y lo anota al abrirse (o abre la app al
   terminar). Para que Siri conozca las categorías, sus nombres tienen que estar en el iPhone sin
-  cifrar (solo los nombres, nunca importes). Pendiente de Rodrigo: si acepta eso y si el gasto
-  debe aparecer sin abrir la app.
+  cifrar (solo los nombres, nunca importes). Decidido por Rodrigo (6 dic): acepta los nombres de
+  categoría sin cifrar en el iPhone; el gasto aparece al abrir la app, no antes (cola local, sin
+  abrir la app al terminar).
 
 ### Ronda del 27 de octubre de 2026
 - Canal beta construido y publicado (caché `dineriko-v10`, 126 pruebas en verde). `bundle-beta.js` arranca idéntico a `bundle.js`.
