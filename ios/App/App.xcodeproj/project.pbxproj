@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		D1E7A0012FF0000100D1E7A0 /* DinerikoSocialPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0022FF0000100D1E7A0 /* DinerikoSocialPlugin.swift */; };
 		D1E7A0032FF0000100D1E7A0 /* DinerikoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */; };
+		D1E7A0062FF0000100D1E7A0 /* DinerikoSiri.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,6 +34,7 @@
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		D1E7A0022FF0000100D1E7A0 /* DinerikoSocialPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoSocialPlugin.swift; sourceTree = "<group>"; };
 		D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoViewController.swift; sourceTree = "<group>"; };
+		D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoSiri.swift; sourceTree = "<group>"; };
 		D1E7A0052FF0000100D1E7A0 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -72,6 +74,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				D1E7A0022FF0000100D1E7A0 /* DinerikoSocialPlugin.swift */,
 				D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */,
+				D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */,
 				D1E7A0052FF0000100D1E7A0 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -126,10 +129,11 @@
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
 			compatibilityVersion = "Xcode 8.0";
-			developmentRegion = en;
+			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				es,
 				Base,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -170,6 +174,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				D1E7A0012FF0000100D1E7A0 /* DinerikoSocialPlugin.swift in Sources */,
 				D1E7A0032FF0000100D1E7A0 /* DinerikoViewController.swift in Sources */,
+				D1E7A0062FF0000100D1E7A0 /* DinerikoSiri.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

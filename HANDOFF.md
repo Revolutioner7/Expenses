@@ -1214,7 +1214,7 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
     hasta que cambie); (3) si los recibos variables se anotan solos con un importe o la app
     pregunta cada mes cuánto han venido; (4) solo pareja o también amigos y viajes.
 
-- **Añadir gastos con Siri** (5 dic, apunte de Rodrigo, sin construir): decir "añadir gasto a
+- **Añadir gastos con Siri** (5 dic; **construido el 6 dic, en TestFlight**: `ios/App/App/DinerikoSiri.swift` con el App Intent "Añadir gasto", la cola `ColaSiri` en UserDefaults y el plugin `DinerikoSiri`; `src/lib/siri.js` con `incorporarGastosSiri`; recogida en `App.jsx` al abrir y al volver a primer plano; pruebas en `tests/siri.test.jsx`; idioma base del proyecto iOS pasado a `es` para las frases de Siri): decir "añadir gasto a
   Dineriko de 4,73 en Supermercado". Solo en la app de iPhone (la web no tiene Siri). Cómo:
   App Intent nativo en Swift ("Añadir gasto" con importe, categoría y concepto opcional).
   Limitación de Apple: la frase fija de Siri tiene que llevar el nombre de la app y puede llevar

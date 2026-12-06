@@ -19,6 +19,7 @@ import { autoApplyAll, migrate } from "./lib/data.js";
 import { crearCopia, compartirApp, leerCopia } from "./lib/backup.js";
 import { esNativo, borrarSecretoBio, programarRecordatorio, quitarRecordatorio, programarAvisoCuenta, quitarAvisoCuenta } from "./lib/nativo.js";
 import { fechaAviso, tocaAviso, TEXTO_AVISO, DIAS_ENTRE_AVISOS } from "./lib/avisoCuenta.js";
+import { siriDisponible, publicarCategoriasSiri, leerGastosSiri, confirmarGastosSiri, incorporarGastosSiri } from "./lib/siri.js";
 import { canalActual, betaDesbloqueada, desbloquearBeta, cambiarCanal, TOQUES_PARA_DESBLOQUEAR } from "./lib/canal.js";
 import { temaActual, cambiarTema } from "./lib/tema.js";
 import { cuotaPorId, mediaIngresosMensual, configPorDefecto, partesParaMetas, aplicarIngresoAMetas, quitarIngresoDeMetas, ingresoEnMetas } from "./lib/autonomo.js";
@@ -782,6 +783,37 @@ export default function App() {
   };
 
   const nativo = esNativo();
+
+  /* ── Siri (solo iPhone): los gastos dictados esperan en una cola del teléfono y entran aquí al
+     abrir la app, ya con los datos abiertos; Siri solo conoce los nombres de las categorías ── */
+  const siriOk = nativo && siriDisponible();
+  const pagoPorDefectoRef = useRef(null);
+  pagoPorDefectoRef.current = formaPagoPorDefecto;
+  useEffect(() => {
+    if (siriOk && data) publicarCategoriasSiri(data.categories);
+  }, [siriOk, !!data, data?.categories]);
+  useEffect(() => {
+    if (!siriOk || !data) return;
+    let vivo = true, ocupado = false, segunda = null;
+    const recoger = async () => {
+      if (ocupado || !vivo) return;
+      ocupado = true;
+      try {
+        const gastos = await leerGastosSiri();
+        if (!gastos.length || !vivo) return;
+        let res = null;
+        setData((d) => { res = incorporarGastosSiri(d, gastos, pagoPorDefectoRef.current); return res.data; });
+        await new Promise((r) => setTimeout(r, 100));   // deja que React aplique el cambio
+        if (res?.ids?.length) await confirmarGastosSiri(res.ids);
+        // los recién anotados se quitan de la cola en una segunda pasada, cuando ya están guardados
+        if (res?.nuevos) { clearTimeout(segunda); segunda = setTimeout(recoger, 2000); }
+      } finally { ocupado = false; }
+    };
+    recoger();
+    const alVolver = () => { if (document.visibilityState === "visible") recoger(); };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => { vivo = false; clearTimeout(segunda); document.removeEventListener("visibilitychange", alVolver); };
+  }, [siriOk, !!data]);
 
   /* ── fase 4: aviso a quien no tiene cuenta (tarjeta en la app; en iPhone, también notificación) ── */
   const verAvisoCuenta = !!data && cuentasDisponibles() && tocaAviso(data, todayISO());
