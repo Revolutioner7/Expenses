@@ -1360,3 +1360,10 @@ proyectos ocupados por Reliko; Cloudflare cuesta 0 € y la cuenta ya existía).
 - Tarjeta en la pestaña Gastos con el texto acordado, "Crear cuenta" (lleva a Ajustes → Tu cuenta) y "Ahora no". Las dos cuentan como aviso visto.
 - iPhone: notificación local (`programarAvisoCuenta` en `nativo.js`, id 4343, a las 19:00 del día que toca). Solo se programa si el permiso ya estaba dado; al tocar "Ahora no" se pide el permiso y se programa la del mes siguiente. Se cancela al tener cuenta.
 - Pruebas: `tests/aviso-cuenta.test.jsx` (4).
+
+### Aviso de Apple sobre el SDK (6 dic de 2026)
+- Al subir la 1.1 (build 33), Apple avisó (ITMS-90725, no bloquea): compilada con el SDK de iOS 26.2;
+  **desde abril de 2027 hará falta el SDK de iOS 27 (Xcode 27)** para subir o publicar.
+- `ios-testflight.yml` ya elige solo el Xcode estable más reciente del Mac de GitHub, así que en cuanto
+  GitHub tenga Xcode 27 se usará sin tocar nada. Puede que Xcode 27 solo venga en una imagen de Mac
+  nueva: entonces hay que cambiar `runs-on` en ese archivo. Revisar antes de marzo de 2027.
