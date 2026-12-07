@@ -1401,3 +1401,26 @@ nada: se aplican cuando se toque cada pantalla, y siempre respetando `prefers-re
 - Hojas: el fondo, además de oscurecerse, se desenfoca un poco (`backdrop-filter` en `.cg-scrim`).
 - "Añadir gasto" ya cumplía Fitts (ancho completo, 48 px) y las categorías ya cumplían Hick (4 + Ver más).
 - Todo se apaga con "reducir movimiento" del sistema.
+
+**Segunda lista de principios (7 dic, tarde), sin construir, espera un "hazlo":** los 12 principios de
+animación de Disney más leyes de UX. Propuesta de dónde encaja cada uno en Dineriko:
+- *Squash and stretch:* los botones se aplastan un poco al pulsarlos y recuperan la forma.
+- *Anticipation:* al deslizar para borrar, la papelera asoma antes de llegar al umbral.
+- *Staging:* ya hecho en parte (fondo atenuado y desenfocado en las hojas).
+- *Pose a pose:* cada animación con estado inicial y final definidos, sin saltos intermedios.
+- *Follow through:* las hojas y tarjetas que se abren se pasan un poco y se asientan (muelle).
+- *Slow in, slow out:* curvas de aceleración en todo; nada lineal.
+- *Arcs:* al apartar dinero a una meta, el importe viaja en curva hasta la barra de la meta.
+- *Secondary action:* mientras la barra de la meta se llena, el porcentaje cuenta hacia arriba.
+- *Snappy timing:* 150-300 ms en lo frecuente; más largo solo en lo raro.
+- *Exaggerated feedback:* si el importe no es válido, el campo se sacude en vez de solo ponerse rojo.
+- *Solid drawing 3D:* ojo, choca con la regla visual "sin sombras pesadas" (§2 bis): proponer solo
+  profundidad sutil (botón que baja al pulsar, sombra mínima en lo que se arrastra).
+- *Appeal:* coherencia de todo lo anterior; mismas curvas y tiempos en toda la app.
+- *Fitts / zonas táctiles grandes:* mínimo 44×44 px en todo lo tocable (revisar iconos pequeños como el ojo, 32 px).
+- *Hick:* menos opciones a la vez (ya: 4 categorías + Ver más).
+- *Miller:* no más de unas 7 cosas por bloque; agrupar (Movimientos ya va por días).
+- *Doherty:* responder en menos de 400 ms; si algo tarda (sincronizar), enseñar progreso.
+- *Postel:* aceptar el importe como venga ("4,73", "4.73", "4 73", "4,73 €") y fechas flexibles.
+- *Jakob:* comportarse como las apps que la gente ya conoce (deslizar para borrar, tirar para actualizar).
+- *Frecuencia de uso:* lo más usado, lo menos animado.
