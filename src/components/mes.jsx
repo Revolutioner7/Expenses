@@ -46,6 +46,16 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
   const value = parseAmount(amount);
   const valid = name.trim() && !isNaN(value) && value > 0 && selected;
   const bancoElegido = bancos?.find((b) => b.id === bancoId) || null;
+  // feedback exagerado: un importe que no se entiende sacude el campo, no solo lo pone rojo
+  const importeRef = useRef(null);
+  const importeMal = amount.trim() !== "" && !(value > 0);
+  const sacudir = () => {
+    const el = importeRef.current;
+    if (!el?.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" },
+      { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }],
+      { duration: 380, easing: "cubic-bezier(.36,.07,.19,.97)" });
+  };
 
   const submit = () => {
     if (!valid) return;
@@ -68,9 +78,11 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
         </div>
         <div style={{ width: 108 }}>
           <label className="cg-lab" htmlFor="cg-amt">Importe €</label>
-          <input id="cg-amt" className="cg-input num" inputMode="decimal" placeholder="0,00"
+          <input id="cg-amt" ref={importeRef} className={`cg-input num${importeMal ? " mal" : ""}`}
+            inputMode="decimal" placeholder="0,00"
             value={amount} onChange={(e) => setAmount(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()} />
+            onBlur={() => { if (importeMal) sacudir(); }}
+            onKeyDown={(e) => { if (e.key !== "Enter") return; if (importeMal) sacudir(); else submit(); }} />
         </div>
       </div>
 

@@ -196,7 +196,6 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-btn{width:100%;margin-top:12px;min-height:48px;padding:12px;border:0;border-radius:12px;background:var(--accent);
   color:var(--on-accent);font-family:var(--body);font-weight:500;font-size:15px;cursor:pointer;transition:transform .12s;}
 .cg-btn:hover{background:var(--accent-hover);}
-.cg-btn:active{transform:translateY(1px);}
 .cg-btn[disabled]{opacity:.45;cursor:not-allowed;}
 .cg-ghost{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;min-height:36px;
   font-family:var(--body);font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer;}
@@ -229,7 +228,7 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-catrow:hover{background:var(--hover);}
 .cg-catline{display:flex;align-items:baseline;gap:8px;font-size:15px;}
 .cg-track{height:6px;background:var(--track);border-radius:99px;margin-top:8px;overflow:hidden;position:relative;}
-.cg-fill{height:100%;border-radius:99px;transition:width .45s cubic-bezier(.22,.75,.2,1);}
+.cg-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.22,.75,.2,1);}
 .cg-limit{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;}
 .cg-pct{margin-left:auto;font-size:13px;color:var(--muted);}
 .cg-hint{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.45;}
@@ -293,9 +292,9 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-scrim{position:fixed;inset:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;align-items:flex-end;
   justify-content:center;padding:14px;z-index:50;animation:cgFade .18s ease;}
 .cg-sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;
-  width:100%;max-width:460px;max-height:86vh;overflow:auto;animation:cgUp .22s cubic-bezier(.22,.75,.2,1);}
+  width:100%;max-width:460px;max-height:86vh;overflow:auto;animation:cgUp .34s cubic-bezier(.22,.75,.2,1);}
 @keyframes cgFade{from{opacity:0}to{opacity:1}}
-@keyframes cgUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cgUp{0%{transform:translateY(28px);opacity:0}70%{transform:translateY(-3px);opacity:1}100%{transform:none;opacity:1}}
 @media (min-width:600px){.cg-scrim{align-items:center;}}
 /* ── movimiento (7 dic): confirmar, transformar, entrar. Lo que más se usa, lo más breve ── */
 .cg-big{transform-origin:left center;}
@@ -309,6 +308,22 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 @keyframes cgNuevo{from{background:var(--accent-soft)}to{background:transparent}}
 .cg-entra{animation:cgBarrido .42s cubic-bezier(.22,.75,.2,1) both;}
 @keyframes cgBarrido{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-4px)}to{clip-path:inset(0 0 0 0 round 14px);transform:none}}
+/* ── principios de animación y UX, toda la app (7 dic, tarde) ──
+   Aplastar al pulsar con un poco de profundidad (squash and stretch + solid drawing), muelle al
+   abrir hojas (follow through), sacudida si el importe no vale (exaggerated feedback), zonas
+   táctiles de 44 px (Fitts). Tiempos cortos en lo frecuente (snappy timing). */
+.cg-btn,.cg-ghost,.cg-chip,.cg-tab,.cg-pill,.cg-onboard-choice{
+  transition:transform .14s cubic-bezier(.22,.75,.2,1),background-color .15s ease,border-color .15s ease,box-shadow .15s ease;}
+.cg-btn:not([disabled]):active,.cg-ghost:active,.cg-chip:active,.cg-pill:active,.cg-onboard-choice:active{
+  transform:scale(.96) translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.12);}
+.cg-tab:active{transform:scale(.95);}
+.cg-shake{animation:cgSacude .38s cubic-bezier(.36,.07,.19,.97);}
+@keyframes cgSacude{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.cg-input.mal{border-color:var(--bad)!important;}
+.cg-hero-open .cg-eye{width:44px;height:44px;margin:-6px -6px -6px -4px;}
+.cg-cerrar{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;
+  background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;border-radius:50%;}
+.cg-papelera{display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease;}
 @media (prefers-reduced-motion:reduce){
   .cg-root *{animation:none!important;transition:none!important;}
 }

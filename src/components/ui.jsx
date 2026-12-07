@@ -83,8 +83,7 @@ export function AvisoActualizacionCard({ onClose }) {
 export function AvisoGastosPeriodicosCard({ onClose }) {
   return (
     <div className="cg-card cg-pending cg-entra" style={{ position: "relative" }}>
-      <button onClick={onClose} aria-label="Cerrar"
-        style={{ position: "absolute", top: 12, right: 12, background: "none", border: 0, fontSize: 18, color: "var(--muted)", cursor: "pointer" }}>
+      <button onClick={onClose} aria-label="Cerrar" className="cg-cerrar">
         ×
       </button>
       <div style={{ display: "flex", gap: 10 }}>
@@ -188,11 +187,35 @@ export function AjusteSaldoCard({ ajuste, onSave }) {
 }
 
 /* ── fila de una meta, con su checklist de reducciones si tiene ── */
+/* acción secundaria: cuando la barra de una meta se llena, el porcentaje sube contando a la vez */
+function useContador(valor, ms = 700) {
+  const [v, setV] = useState(valor);
+  const desde = useRef(valor);
+  useEffect(() => {
+    const ini = desde.current;
+    if (ini === valor || typeof requestAnimationFrame !== "function" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      desde.current = valor; setV(valor); return;
+    }
+    const t0 = performance.now();
+    let id;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      setV(ini + (valor - ini) * e);
+      if (k < 1) id = requestAnimationFrame(paso); else desde.current = valor;
+    };
+    id = requestAnimationFrame(paso);
+    return () => { cancelAnimationFrame(id); desde.current = valor; };
+  }, [valor, ms]);
+  return v;
+}
+
 export function MetaRow({ meta, cat, aportado, onOpen, onToggleRecorte }) {
   const [yaVistos] = useState(() => new Set((meta.recortesPendientes || []).filter((r) => r.hecho).map((r) => r.categoryId)));
   const [detallesAbierto, setDetallesAbierto] = useState(false);
 
   const pct = meta.total > 0 ? Math.min(100, (aportado / meta.total) * 100) : 0;
+  const pctVisto = useContador(pct);
   const cuota = meta.plazoMeses > 0 ? Math.max(0, meta.total - aportado) / meta.plazoMeses : null;
   const fraseMeta =
     pct >= 100 ? "¡Conseguida! 🎉" :
@@ -214,7 +237,7 @@ export function MetaRow({ meta, cat, aportado, onOpen, onToggleRecorte }) {
         <div className="cg-catline">
           <span>{cat ? <CatMark c={cat} size={16} /> : (meta.tipo === "objetivo" ? "🎯" : "🤝")}</span>
           <span style={{ fontWeight: 500 }}>{meta.name}</span>
-          <span className="cg-pct" style={{ fontFamily: "var(--mono)" }}>{pct.toFixed(0)}%</span>
+          <span className="cg-pct" style={{ fontFamily: "var(--mono)" }}>{pctVisto.toFixed(0)}%</span>
         </div>
         <div className="cg-track">
           <div className="cg-fill" style={{ width: `${pct}%`, background: meta.tipo === "objetivo" ? "var(--saffron)" : "var(--pine)" }} />
@@ -377,8 +400,13 @@ export function SwipeableRow({ onDelete, disabled, children }) {
         padding: "0 16px", gap: 6, color: "#fff", fontSize: 13, fontWeight: 600,
         opacity: Math.min(1, Math.abs(dragX) / 60),
       }}>
-        <i className="ti ti-trash" style={{ fontSize: 16 }} aria-hidden="true"></i>
-        Eliminar
+        {/* anticipación: la papelera crece mientras arrastras y da un salto al llegar al punto de borrar */}
+        <span className="cg-papelera" style={{ transform: `scale(${dragX <= UMBRAL ? 1.15 : 0.7 + 0.3 * Math.min(1, dragX / UMBRAL)})` }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+          </svg>
+          Eliminar
+        </span>
       </div>
       <div
         onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}

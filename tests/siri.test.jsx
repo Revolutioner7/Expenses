@@ -44,3 +44,13 @@ describe("Gastos dictados a Siri", () => {
     expect(JSON.stringify(r.data.learned)).toContain("super");
   });
 });
+
+import { parseAmount } from "../src/lib/utils.js";
+describe("Importe aceptado como venga (ley de Postel)", () => {
+  it("entiende las formas habituales de escribir 4,73", () => {
+    for (const t of ["4,73", "4.73", "4,73 €", "€4,73", "4 73", "4'73", "4,73 euros"]) expect(parseAmount(t)).toBe(4.73);
+    expect(parseAmount("1.234,56")).toBe(1234.56);
+    expect(parseAmount("1 234,56")).toBe(1234.56);
+    expect(Number.isNaN(parseAmount("abc"))).toBe(true);
+  });
+});

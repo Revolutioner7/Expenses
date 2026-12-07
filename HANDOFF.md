@@ -1402,7 +1402,13 @@ nada: se aplican cuando se toque cada pantalla, y siempre respetando `prefers-re
 - "Añadir gasto" ya cumplía Fitts (ancho completo, 48 px) y las categorías ya cumplían Hick (4 + Ver más).
 - Todo se apaga con "reducir movimiento" del sistema.
 
-**Segunda lista de principios (7 dic, tarde), sin construir, espera un "hazlo":** los 12 principios de
+**Segunda lista de principios (7 dic, tarde). Construida el mismo día y enviada al App Store en la 1.1**
+(Rodrigo: "publícalo directamente en producción"). Hecho: aplastar y hundir al pulsar botones,
+chips, pestañas y píldoras; hojas con muelle; papelera que crece al deslizar (anticipación);
+porcentaje de las metas que cuenta mientras la barra se llena (`useContador` en `MetaRow`);
+sacudida del importe si no se entiende (`sacudir()` en `AddExpense`); ojo y "×" de avisos a 44 px;
+`parseAmount` acepta "4 73", "4'73", "€4,73" y "4,73 euros". Sin hacer: trayectoria en arco del
+importe hacia la meta (no hay un momento claro en la app donde encaje). Lista original: los 12 principios de
 animación de Disney más leyes de UX. Propuesta de dónde encaja cada uno en Dineriko:
 - *Squash and stretch:* los botones se aplastan un poco al pulsarlos y recuperan la forma.
 - *Anticipation:* al deslizar para borrar, la papelera asoma antes de llegar al umbral.

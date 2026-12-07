@@ -115,7 +115,10 @@ export function shiftMonth(key, delta) {
 }
 export function parseAmount(s) {
   if (s === null || s === undefined) return NaN;
-  let t = String(s).trim().replace(/[€\s]/g, "");
+  // Postel: aceptar el importe como venga ("4,73", "4.73", "4,73 €", "€4,73", "4 73", "4'73")
+  let t = String(s).trim().replace(/eur(os?)?/gi, "").trim();
+  if (/^-?\d+[\s']\d{2}\s*€?$/.test(t)) t = t.replace(/[\s']/, ",");
+  t = t.replace(/[€\s']/g, "");
   if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
   t = t.replace(/[^0-9.]/g, "");
   const v = parseFloat(t);
