@@ -290,13 +290,25 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-tag.ok{background:var(--accent-soft);color:var(--accent-ink);}
 
 /* hoja modal */
-.cg-scrim{position:fixed;inset:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--scrim);display:flex;align-items:flex-end;
+.cg-scrim{position:fixed;inset:0;padding-bottom:max(14px,env(safe-area-inset-bottom));background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;align-items:flex-end;
   justify-content:center;padding:14px;z-index:50;animation:cgFade .18s ease;}
 .cg-sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;
   width:100%;max-width:460px;max-height:86vh;overflow:auto;animation:cgUp .22s cubic-bezier(.22,.75,.2,1);}
 @keyframes cgFade{from{opacity:0}to{opacity:1}}
 @keyframes cgUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:600px){.cg-scrim{align-items:center;}}
+/* ── movimiento (7 dic): confirmar, transformar, entrar. Lo que más se usa, lo más breve ── */
+.cg-big{transform-origin:left center;}
+.cg-morph{display:inline-block;animation:cgMorph .22s ease;}
+@keyframes cgMorph{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.cg-eyeico{position:relative;display:inline-grid;width:17px;height:17px;vertical-align:middle;}
+.cg-eyeico>span{grid-area:1/1;display:flex;transition:opacity .2s ease,filter .2s ease,transform .2s ease;}
+.cg-eyeico>.fuera{opacity:0;filter:blur(4px);transform:scale(.8);}
+.cg-eyeico>.dentro{opacity:1;filter:none;transform:none;}
+.cg-nuevo{animation:cgNuevo .9s ease-out;}
+@keyframes cgNuevo{from{background:var(--accent-soft)}to{background:transparent}}
+.cg-entra{animation:cgBarrido .42s cubic-bezier(.22,.75,.2,1) both;}
+@keyframes cgBarrido{from{clip-path:inset(0 0 100% 0 round 14px);transform:translateY(-4px)}to{clip-path:inset(0 0 0 0 round 14px);transform:none}}
 @media (prefers-reduced-motion:reduce){
   .cg-root *{animation:none!important;transition:none!important;}
 }

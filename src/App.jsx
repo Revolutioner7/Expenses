@@ -329,7 +329,20 @@ export default function App() {
     });
   }, [monthKey]);
 
+  /* confirmar el éxito: al anotar un gasto el disponible late una vez y la fila nueva se ilumina */
+  const [pulso, setPulso] = useState(0);
+  const [ultimoNuevo, setUltimoNuevo] = useState(null);
+  const bigRef = useRef(null);
+  useEffect(() => {
+    if (!pulso || !bigRef.current?.animate) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    bigRef.current.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.045)", offset: 0.45 }, { transform: "scale(1)" }],
+      { duration: 320, easing: "cubic-bezier(.3,1.6,.5,1)" });
+  }, [pulso]);
   const addExpense = (exp) => {
+    setPulso((p) => p + 1);
+    setUltimoNuevo(exp.id);
     setData((d) => {
       const target = exp.date.slice(0, 7);
       const cur = d.months[target] || emptyMonth();
@@ -1540,7 +1553,7 @@ export default function App() {
         : `${c?.name || "Sin categoría"}${m.fixed ? " · fijo" : m.time ? ` · ${m.time}` : ""}`;
     return (
       <SwipeableRow key={m.id} disabled={modoEditar} onDelete={() => (esIngreso ? removeIncome(m.id) : deleteExpense(m.id))}>
-        <button className="cg-item"
+        <button className={`cg-item${m.id === ultimoNuevo ? " cg-nuevo" : ""}`}
           onClick={() => {
             if (modoEditar) { onToggle(m.id); return; }
             setSheet(esIngreso ? { type: "income", payload: m } : { type: "expense", payload: m });
@@ -1675,8 +1688,10 @@ export default function App() {
                   <EyeIcon off={oculto} />
                 </button>
               </div>
-              <div className="cg-big">
-                {oculto ? <span className="cg-hidden">••••</span> : eur(numeroGrande)}<small>€</small>
+              <div className="cg-big" ref={bigRef}>
+                <span className="cg-morph" key={oculto ? "oculto" : "visible"}>
+                  {oculto ? <span className="cg-hidden">••••</span> : eur(numeroGrande)}
+                </span><small>€</small>
               </div>
               {verRitmo && (
                 <>
@@ -1725,7 +1740,7 @@ export default function App() {
             {avisoActualizacion && <AvisoActualizacionCard onClose={cerrarAvisoActualizacion} />}
             {avisoGastosPeriodicos && <AvisoGastosPeriodicosCard onClose={cerrarAvisoGastosPeriodicos} />}
             {verAvisoCuenta && (
-              <div className="cg-card cg-pending cg-aviso-cuenta">
+              <div className="cg-card cg-pending cg-aviso-cuenta cg-entra">
                 <h2 className="cg-title">Tus datos, solo en este móvil</h2>
                 <p className="cg-hint" style={{ marginBottom: 10 }}>{TEXTO_AVISO}</p>
                 <div style={{ display: "flex", gap: 8 }}>

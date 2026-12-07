@@ -1389,3 +1389,15 @@ nada: se aplican cuando se toque cada pantalla, y siempre respetando `prefers-re
 8. **Ley de Fitts:** grande y cerca (del pulgar) gana siempre a pequeño y lejos.
 9. **Ley de Hick:** cada opción de más frena. Recortar menús (como el patrón "4 + Ver más").
 10. **Umbral de Doherty:** responder en menos de 400 ms o parece roto.
+
+**Primera pasada, pantalla de Gastos (7 dic, en la rama beta / TestFlight, la web estable no cambia):**
+- Al anotar un gasto, el disponible late una vez (`bigRef.animate`, 320 ms, sin remontar el número)
+  y la fila nueva de Movimientos se ilumina y se apaga (`.cg-nuevo`, 0,9 s).
+- Ojo de ocultar: los dos iconos superpuestos con fundido, desenfoque y escala (`.cg-eyeico`); el
+  número aparece con desenfoque al mostrar u ocultar (`.cg-morph`).
+- Deslizar para borrar (`SwipeableRow`): efecto goma pasado el tope y hacia la derecha (`goma()`),
+  y vuelta con un pequeño rebote.
+- Avisos (actualización, gastos periódicos, crear cuenta) entran con barrido (`.cg-entra`, clip-path).
+- Hojas: el fondo, además de oscurecerse, se desenfoca un poco (`backdrop-filter` en `.cg-scrim`).
+- "Añadir gasto" ya cumplía Fitts (ancho completo, 48 px) y las categorías ya cumplían Hick (4 + Ver más).
+- Todo se apaga con "reducir movimiento" del sistema.

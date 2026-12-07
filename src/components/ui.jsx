@@ -2,22 +2,27 @@ import React, { useState, useEffect, useRef } from "react";
 import { APP_NAME } from "../constants.js";
 import { fuzzyMatch, uid } from "../lib/utils.js";
 
-export const EyeIcon = ({ off }) => (
+/* el ojo cambia con fundido y desenfoque: un cambio seco parece un fallo, así parece que se transforma */
+const OjoAbierto = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {off ? (
-      <>
-        <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19M6.6 6.6A18.5 18.5 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.4-1.6" />
-        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-        <line x1="2" y1="2" x2="22" y2="22" />
-      </>
-    ) : (
-      <>
-        <path d="M2 12s3-8 10-8 10 8 10 8-3 8-10 8-10-8-10-8Z" />
-        <circle cx="12" cy="12" r="3" />
-      </>
-    )}
+    <path d="M2 12s3-8 10-8 10 8 10 8-3 8-10 8-10-8-10-8Z" />
+    <circle cx="12" cy="12" r="3" />
   </svg>
+);
+const OjoTachado = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19M6.6 6.6A18.5 18.5 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.4-1.6" />
+    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </svg>
+);
+export const EyeIcon = ({ off }) => (
+  <span className="cg-eyeico" aria-hidden="true">
+    <span className={off ? "fuera" : "dentro"}><OjoAbierto /></span>
+    <span className={off ? "dentro" : "fuera"}><OjoTachado /></span>
+  </span>
 );
 
 /* ── lista que colapsa a 3 elementos, con "ver más" y "ver menos" (este último aparece
@@ -58,7 +63,7 @@ export function CoachBox({ msg }) {
 export function AvisoActualizacionCard({ onClose }) {
   const [email, setEmail] = useState("");
   return (
-    <div className="cg-card cg-pending">
+    <div className="cg-card cg-pending cg-entra">
       <h2 className="cg-title">Novedad en esta actualización</h2>
       <p className="cg-hint" style={{ marginBottom: 10 }}>
         Ahora {APP_NAME} manda una señal anónima para saber cuánta gente la usa — sin contraseñas ni
@@ -77,7 +82,7 @@ export function AvisoActualizacionCard({ onClose }) {
 
 export function AvisoGastosPeriodicosCard({ onClose }) {
   return (
-    <div className="cg-card cg-pending" style={{ position: "relative" }}>
+    <div className="cg-card cg-pending cg-entra" style={{ position: "relative" }}>
       <button onClick={onClose} aria-label="Cerrar"
         style={{ position: "absolute", top: 12, right: 12, background: "none", border: 0, fontSize: 18, color: "var(--muted)", cursor: "pointer" }}>
         ×
@@ -335,6 +340,8 @@ export function CatMark({ c, size = 16 }) {
   return <>{c?.emoji || "🏷️"}</>;
 }
 
+/* resistencia de goma: cuanto más se pasa, menos avanza (nunca más de ~40 px extra) */
+const goma = (x) => 40 * (1 - 1 / (x / 120 + 1));
 export function SwipeableRow({ onDelete, disabled, children }) {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -348,9 +355,15 @@ export function SwipeableRow({ onDelete, disabled, children }) {
   const onTouchMove = (e) => {
     if (startX.current === null) return;
     const delta = e.touches[0].clientX - startX.current;
-    if (delta < 0) { setIsDragging(true); setDragX(Math.max(delta, MAX_ARRASTRE)); }
+    setIsDragging(true);
+    // efecto goma: pasado el tope (o hacia la derecha, donde no hay nada) cuesta cada vez más,
+    // en vez de pararse en seco
+    if (delta < MAX_ARRASTRE) setDragX(MAX_ARRASTRE - goma(MAX_ARRASTRE - delta));
+    else if (delta > 0) setDragX(goma(delta));
+    else setDragX(delta);
   };
   const onTouchEnd = () => {
+    if (startX.current === null) return;
     setIsDragging(false);
     if (dragX <= UMBRAL) onDelete(); else setDragX(0);
     startX.current = null;
@@ -371,7 +384,7 @@ export function SwipeableRow({ onDelete, disabled, children }) {
         onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
         style={{
           transform: `translateX(${dragX}px)`, background: "var(--card)",
-          transition: isDragging ? "none" : "transform 0.2s ease",
+          transition: isDragging ? "none" : "transform 0.32s cubic-bezier(.2,1.25,.4,1)",
         }}>
         {children}
       </div>
