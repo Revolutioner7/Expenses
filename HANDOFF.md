@@ -1367,3 +1367,25 @@ proyectos ocupados por Reliko; Cloudflare cuesta 0 € y la cuenta ya existía).
 - `ios-testflight.yml` ya elige solo el Xcode estable más reciente del Mac de GitHub, así que en cuanto
   GitHub tenga Xcode 27 se usará sin tocar nada. Puede que Xcode 27 solo venga en una imagen de Mac
   nueva: entonces hay que cambiar `runs-on` en ese archivo. Revisar antes de marzo de 2027.
+
+## Principios de animación e interacción (apuntados por Rodrigo el 7 dic de 2026)
+
+Rodrigo los guarda para este y para sus próximos proyectos. Son apuntes, no una orden de rehacer
+nada: se aplican cuando se toque cada pantalla, y siempre respetando `prefers-reduced-motion`.
+
+1. **Confirmar el éxito con un pulso o una pausa.** No basta con "Guardado": que se note (ej. el
+   número del disponible late una vez al anotar un gasto).
+2. **Crecer el mismo elemento, no cambiarlo por otro.** Una tarjeta que se abre se expande en su
+   sitio para que la vista no la pierda (ej. una meta que despliega su detalle).
+3. **Cambiar iconos con fundido y desenfoque.** Un cambio seco parece un fallo; con desenfoque
+   parece una transformación (ej. el ojo de ocultar el saldo).
+4. **Efecto goma al pasar del borde.** Un tope seco parece roto; la resistencia parece real
+   (listas y hojas que se arrastran).
+5. **Entradas con máscara o barrido.** El fundido vale, pero un barrido hace que algo "entre" de verdad.
+6. **Escalonar el foco: si todo grita, nada se oye.** Atenuar el resto cuando algo pide atención
+   (ej. fondo oscurecido con una hoja abierta).
+7. **Frecuencia de uso: cuanto más se usa, menos se anima.** Anotar un gasto tiene que ser
+   instantáneo; lo raro puede llevar más animación.
+8. **Ley de Fitts:** grande y cerca (del pulgar) gana siempre a pequeño y lejos.
+9. **Ley de Hick:** cada opción de más frena. Recortar menús (como el patrón "4 + Ver más").
+10. **Umbral de Doherty:** responder en menos de 400 ms o parece roto.
