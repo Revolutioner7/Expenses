@@ -1430,3 +1430,18 @@ animación de Disney más leyes de UX. Propuesta de dónde encaja cada uno en Di
 - *Postel:* aceptar el importe como venga ("4,73", "4.73", "4 73", "4,73 €") y fechas flexibles.
 - *Jakob:* comportarse como las apps que la gente ya conoce (deslizar para borrar, tirar para actualizar).
 - *Frecuencia de uso:* lo más usado, lo menos animado.
+
+### Siri, segunda versión (11 dic de 2026, versión 1.2)
+- Problema de la 1.1: Siri no reconocía las frases ("No veo una app para eso" / "Dineriko no permite
+  hacer eso con Siri"), aunque la acción salía en Atajos. Además Rodrigo quiere decir el importe.
+- Apple no admite números dentro de la frase fija (solo listas cerradas, como las categorías), y
+  Siri con Apple Intelligence no tiene un tipo "gastos". Solución acordada: dos frases. "Oye Siri,
+  añade un gasto en Dineriko" → Siri: "¿Qué gasto?" → "4,73 en Supermercado" (texto libre).
+- `AnadirGastoIntent` ahora tiene `dictado: String` (obligatorio) y `categoria` opcional (por frase).
+  `ParserSiri` (Swift) saca el importe para confirmarlo en voz alta y pide otra vez si no lo entiende
+  (`needsValueError`). En la cola va el texto tal cual; la app lo entiende con `src/lib/dictado.js`
+  (`entenderDictado`: importe con cifras o palabras, "con"/"coma", categoría por nombre o por comercio
+  con `detectCategory`, concepto con lo que sobra). Pruebas en `tests/dictado.test.jsx`.
+- 23 frases (16 sin categoría y 7 con ella) registradas también en `AppShortcuts.xcstrings` (español),
+  `CFBundleLocalizations = es`, y `INAlternativeAppNames` con "Dinerico" para que Siri reconozca el nombre.
+- Sin probar en iPhone antes de enviarlo: Rodrigo pidió subirlo directo a producción.

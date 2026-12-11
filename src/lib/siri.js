@@ -5,6 +5,7 @@
    quedan sin cifrar en el propio iPhone. Decidido por Rodrigo el 6 dic de 2026. */
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { learnFrom, emptyMonth } from "./utils.js";
+import { entenderDictado } from "./dictado.js";
 
 const Siri = registerPlugin("DinerikoSiri");
 
@@ -46,13 +47,17 @@ export function incorporarGastosSiri(d, gastos, pagoDefecto = null) {
   let months = { ...(d.months || {}) };
   let learned = d.learned;
   for (const g of gastos) {
-    const amount = Math.round(Number(g?.importe) * 100) / 100;
+    // desde el 11 dic Siri manda lo dictado tal cual ("4,73 en Supermercado"); aquí se entiende
+    // con el motor de la app (importe en cualquier formato, categoría por nombre o por comercio)
+    const dicho = g?.texto ? entenderDictado(g.texto, cats, learned) : null;
+    const amount = Math.round(Number(g?.importe ?? dicho?.importe) * 100) / 100;
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(g?.fecha || "") ? g.fecha : null;
     if (!g?.id || !fecha || !(amount > 0)) { if (g?.id) ids.push(g.id); continue; }   // basura: fuera de la cola
     if (existe.has(g.id)) { ids.push(g.id); continue; }   // ya anotado y guardado antes
-    const categoryId = catIds.has(g.categoriaId) ? g.categoriaId : respaldo;
+    const categoryId = catIds.has(g.categoriaId) ? g.categoriaId : (catIds.has(dicho?.categoryId) ? dicho.categoryId : respaldo);
     if (!categoryId) continue;
-    const name = String(g.concepto || "").trim() || cats.find((c) => c.id === categoryId)?.name || "Gasto";
+    const conceptoDicho = String(g.concepto || dicho?.concepto || "").trim();
+    const name = conceptoDicho || cats.find((c) => c.id === categoryId)?.name || "Gasto";
     const exp = {
       id: g.id, name, amount, categoryId, date: fecha, time: /^\d{2}:\d{2}$/.test(g.hora || "") ? g.hora : null,
       formaPago: pagoDefecto?.formaPago || null,
@@ -62,7 +67,7 @@ export function incorporarGastosSiri(d, gastos, pagoDefecto = null) {
     const k = fecha.slice(0, 7);
     const cur = months[k] || emptyMonth();
     months[k] = { ...cur, expenses: [...(cur.expenses || []), exp] };
-    if (String(g.concepto || "").trim()) learned = learnFrom(learned, name, categoryId);
+    if (conceptoDicho) learned = learnFrom(learned, name, categoryId);
     existe.add(g.id);
     nuevos++;
   }

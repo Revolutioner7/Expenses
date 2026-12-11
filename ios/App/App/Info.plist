@@ -6,6 +6,23 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+	</array>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Dinerico</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>di ne ri co</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Dineri co</string>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Dineriko</string>
 	<key>CFBundleExecutable</key>
