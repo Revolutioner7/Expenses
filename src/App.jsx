@@ -19,6 +19,7 @@ import { autoApplyAll, migrate } from "./lib/data.js";
 import { crearCopia, compartirApp, leerCopia } from "./lib/backup.js";
 import { esNativo, borrarSecretoBio, programarRecordatorio, quitarRecordatorio, programarAvisoCuenta, quitarAvisoCuenta } from "./lib/nativo.js";
 import { fechaAviso, tocaAviso, TEXTO_AVISO, DIAS_ENTRE_AVISOS } from "./lib/avisoCuenta.js";
+import { fijoParecido, posiblesDuplicados } from "./lib/duplicados.js";
 import { siriDisponible, publicarCategoriasSiri, leerGastosSiri, confirmarGastosSiri, incorporarGastosSiri } from "./lib/siri.js";
 import { canalActual, betaDesbloqueada, desbloquearBeta, cambiarCanal, TOQUES_PARA_DESBLOQUEAR } from "./lib/canal.js";
 import { temaActual, cambiarTema } from "./lib/tema.js";
@@ -565,6 +566,19 @@ export default function App() {
   /* ── fijos ── */
   const recurring = data?.recurring || [];
   const pendingFixed = recurring.filter((r) => dueIn(r, monthKey) && !(month.applied || {})[r.id]);
+
+  /* ── duplicados: aviso al anotar a mano algo que ya es un fijo de ese mes (caso 2a Hipoteca, dic 2026) ── */
+  const [avisoDuplicado, setAvisoDuplicado] = useState(null); // { exp, fijo }
+  const anotarGasto = (exp) => {
+    const key = exp.date.slice(0, 7);
+    const fijo = fijoParecido(exp, data.months[key], recurring, key);
+    if (fijo) setAvisoDuplicado({ exp, fijo });
+    else addExpense(exp);
+  };
+  const duplicadosMes = posiblesDuplicados(month, data?.duplicadosRevisados);
+  const marcarDuplicadoRevisado = (clave) => setData((d) => ({
+    ...d, duplicadosRevisados: [...(d.duplicadosRevisados || []), clave].slice(-200),
+  }));
 
   /* para saber si una cuota mensual es viable: ingreso estimado, y necesidad (fija + variable histórica),
      ambas excluyendo la propia categoría de la meta que se esté editando */
@@ -1799,7 +1813,7 @@ export default function App() {
             <AddExpense
               categories={chipOrder}
               learned={data.learned}
-              onAdd={addExpense}
+              onAdd={anotarGasto}
               justCreated={lastNewCat}
               onNewCategory={() => setSheet({ type: "cat", payload: null })}
               bancos={bancos}
@@ -2345,6 +2359,31 @@ export default function App() {
                     </div>
                     <span className="cg-amt">{eur(c.total)} €</span>
                   </button>
+                ))}
+              </div>
+            )}
+
+            {duplicadosMes.length > 0 && (
+              <div className="cg-card cg-entra" style={{ marginTop: 14 }}>
+                <p style={{ fontSize: 14, fontWeight: 600, margin: "0 0 4px" }}>
+                  {duplicadosMes.length === 1 ? "Posible gasto repetido" : `Posibles gastos repetidos (${duplicadosMes.length})`}
+                </p>
+                <p className="cg-hint" style={{ margin: "0 0 10px" }}>Parecen el mismo pago apuntado dos veces. Revísalo para que el disponible cuadre.</p>
+                {duplicadosMes.map(({ a, b, clave }) => (
+                  <div key={clave} style={{ borderTop: "0.5px solid var(--line)", padding: "10px 0" }}>
+                    {[a, b].map((x) => (
+                      <div key={x.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, padding: "2px 0" }}>
+                        <span>{x.name} <span style={{ color: "var(--muted)" }}>· {Number(String(x.date).slice(8, 10))} {x.fixed ? "· fijo" : "· a mano"}</span></span>
+                        <span style={{ fontFamily: "var(--mono)" }}>{eur(x.amount)} €</span>
+                      </div>
+                    ))}
+                    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                      <button className="cg-btn" style={{ flex: 1 }} onClick={() => deleteExpense(b.id)}>
+                        Borrar {b.fixed ? "el fijo" : "el de " + eur(b.amount) + " €" }
+                      </button>
+                      <button className="cg-vermas" style={{ minHeight: 44 }} onClick={() => marcarDuplicadoRevisado(clave)}>Son distintos</button>
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
@@ -3096,6 +3135,22 @@ export default function App() {
       {avisoReparto && (
         <AvisoReparto ingreso={avisoReparto.ingreso} filas={avisoReparto.filas}
           onHecho={repartoHecho} onNo={() => setAvisoReparto(null)} />
+      )}
+
+      {avisoDuplicado && (
+        <Sheet title="¿Ya estaba apuntado?" onClose={() => setAvisoDuplicado(null)}>
+          <p className="cg-hint" style={{ marginBottom: 16 }}>
+            {avisoDuplicado.fijo.yaApuntado
+              ? `Este mes ya se apuntó el fijo «${avisoDuplicado.fijo.nombre}» (${eur(avisoDuplicado.fijo.importe)} €) el día ${avisoDuplicado.fijo.dia}.`
+              : `«${avisoDuplicado.fijo.nombre}» (${eur(avisoDuplicado.fijo.importe)} €) es un gasto fijo que se apunta solo el día ${avisoDuplicado.fijo.dia}.`}
+            {" "}¿Lo añado igualmente?
+          </p>
+          <button className="cg-btn" onClick={() => setAvisoDuplicado(null)}>No, ya estaba</button>
+          <div style={{ textAlign: "center", marginTop: 10 }}>
+            <button className="cg-vermas" style={{ minHeight: 44 }}
+              onClick={() => { addExpense(avisoDuplicado.exp); setAvisoDuplicado(null); }}>Sí, es otro pago</button>
+          </div>
+        </Sheet>
       )}
 
       {mostrarOfertaMasivaMiniMetas && (

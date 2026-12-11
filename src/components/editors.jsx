@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Sheet, BancoPicker, FormaPagoToggle, CatMark } from "./ui.jsx";
 import { SWATCHES, BUCKETS, EMOJI_ALL, FREQS } from "../constants.js";
+import { categoriaConMismoNombre } from "../lib/duplicados.js";
 import { suggestEmojis, norm, uid, parseAmount, eur, todayISO, monthLabel, shiftMonth, pagosRestantes } from "../lib/utils.js";
 
 /* ── editor de categoría ── */
@@ -588,6 +589,9 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
   const [avisoMiniMeta, setAvisoMiniMeta] = useState(null);
   const isNew = !item;
   const value = parseAmount(amount);
+  // si el concepto se llama igual que una categoría (o meta) y está en otra, proponerla (caso 2a Hipoteca)
+  const catMismoNombre = kind === "gasto" ? categoriaConMismoNombre(name, categories, metas) : null;
+  const proponerCat = catMismoNombre && catMismoNombre.id !== categoryId ? catMismoNombre : null;
   const d = Math.min(28, Math.max(1, parseInt(day, 10) || 1));
   const hastaOk = !hasta || (/^\d{4}-\d{2}$/.test(hasta) && hasta >= since);
   const valid = name.trim() && !isNaN(value) && value > 0 && (kind === "ingreso" || categoryId) && /^\d{4}-\d{2}$/.test(since) && hastaOk;
@@ -609,6 +613,12 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
           <input id="cg-fname" className="cg-input" autoFocus={isNew} value={name}
             placeholder={kind === "ingreso" ? "Nómina" : "Alquiler, Netflix…"}
             onChange={(e) => setName(e.target.value)} />
+          {proponerCat && (
+            <button type="button" className="cg-vermas cg-entra" style={{ padding: "6px 0", minHeight: 36 }}
+              onClick={() => { setCategoryId(proponerCat.id); setCatExpanded(!categories.slice(0, 4).some((c) => c.id === proponerCat.id)); }}>
+              Usar la categoría «{proponerCat.name}»
+            </button>
+          )}
         </div>
         <div style={{ width: 108 }}>
           <label className="cg-lab" htmlFor="cg-famt">Importe €</label>
