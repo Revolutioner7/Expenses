@@ -1445,3 +1445,10 @@ animación de Disney más leyes de UX. Propuesta de dónde encaja cada uno en Di
 - 23 frases (16 sin categoría y 7 con ella) registradas también en `es.lproj/AppShortcuts.strings` (el catálogo .xcstrings exige iOS 17 y la app admite iOS 15),
   `CFBundleLocalizations = es`, y `INAlternativeAppNames` con "Dinerico" para que Siri reconozca el nombre.
 - Sin probar en iPhone antes de enviarlo: Rodrigo pidió subirlo directo a producción.
+
+## Gastos repetidos (11 dic 2026, construido, va en la 1.2)
+Caso real: el fijo «2a Hipoteca» (289 €, categoría Vivienda) se apuntó solo el día 1 y el día 5 Rodrigo apuntó a mano «2a hipoteca» (288 €, categoría 2a Hipoteca). Contaba dos veces. Rodrigo aprobó las tres defensas («si a las 3 cosas»):
+1. **Aviso al anotar a mano**: si el gasto se parece (nombre parecido e importe a ±25 %) a un fijo ya apuntado ese mes o que toca ese mes, sale la hoja «¿Ya estaba apuntado?» con «No, ya estaba» / «Sí, es otro pago». Los gastos que llegan por Siri no pasan por el aviso (los recoge la tarjeta del punto 3).
+2. **En el editor de fijos**: si el concepto se llama igual que una categoría (o que una meta con categoría) y la categoría elegida es otra, aparece «Usar la categoría «X»».
+3. **Tarjeta «Posible gasto repetido» en Resumen**: fijo + apunte a mano parecidos (importe a ±10 %), o dos apuntes a mano con mismo nombre e importe el mismo día. Botones «Borrar el de X €» / «Son distintos» (los pares revisados se guardan en `data.duplicadosRevisados`, máximo 200). Compras repetidas en días distintos (acupuntor) no salen.
+Código: `src/lib/duplicados.js` (lógica pura) y `tests/duplicados.test.jsx`. Pendiente de Rodrigo: corregir sus datos de diciembre (decidir si son 288 o 289 €).
