@@ -1442,6 +1442,6 @@ animación de Disney más leyes de UX. Propuesta de dónde encaja cada uno en Di
   (`needsValueError`). En la cola va el texto tal cual; la app lo entiende con `src/lib/dictado.js`
   (`entenderDictado`: importe con cifras o palabras, "con"/"coma", categoría por nombre o por comercio
   con `detectCategory`, concepto con lo que sobra). Pruebas en `tests/dictado.test.jsx`.
-- 23 frases (16 sin categoría y 7 con ella) registradas también en `AppShortcuts.xcstrings` (español),
+- 23 frases (16 sin categoría y 7 con ella) registradas también en `es.lproj/AppShortcuts.strings` (el catálogo .xcstrings exige iOS 17 y la app admite iOS 15),
   `CFBundleLocalizations = es`, y `INAlternativeAppNames` con "Dinerico" para que Siri reconozca el nombre.
 - Sin probar en iPhone antes de enviarlo: Rodrigo pidió subirlo directo a producción.

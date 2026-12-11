@@ -1,0 +1,24 @@
+/* Frases de Siri para Dineriko (español). Deben coincidir con DinerikoSiri.swift. */
+"Añade un gasto en ${applicationName}" = "Añade un gasto en ${applicationName}";
+"Añadir un gasto en ${applicationName}" = "Añadir un gasto en ${applicationName}";
+"Añadir gasto a ${applicationName}" = "Añadir gasto a ${applicationName}";
+"Añadir gasto en ${applicationName}" = "Añadir gasto en ${applicationName}";
+"Añade gasto en ${applicationName}" = "Añade gasto en ${applicationName}";
+"Añade un gasto a ${applicationName}" = "Añade un gasto a ${applicationName}";
+"Apunta un gasto en ${applicationName}" = "Apunta un gasto en ${applicationName}";
+"Apuntar un gasto en ${applicationName}" = "Apuntar un gasto en ${applicationName}";
+"Apunta gasto en ${applicationName}" = "Apunta gasto en ${applicationName}";
+"Anota un gasto en ${applicationName}" = "Anota un gasto en ${applicationName}";
+"Anotar un gasto en ${applicationName}" = "Anotar un gasto en ${applicationName}";
+"Registra un gasto en ${applicationName}" = "Registra un gasto en ${applicationName}";
+"Nuevo gasto en ${applicationName}" = "Nuevo gasto en ${applicationName}";
+"Gasto en ${applicationName}" = "Gasto en ${applicationName}";
+"${applicationName} añadir gasto" = "${applicationName} añadir gasto";
+"${applicationName} nuevo gasto" = "${applicationName} nuevo gasto";
+"Añade un gasto de ${categoria} en ${applicationName}" = "Añade un gasto de ${categoria} en ${applicationName}";
+"Añadir gasto de ${categoria} a ${applicationName}" = "Añadir gasto de ${categoria} a ${applicationName}";
+"Añadir gasto de ${categoria} en ${applicationName}" = "Añadir gasto de ${categoria} en ${applicationName}";
+"Apunta un gasto de ${categoria} en ${applicationName}" = "Apunta un gasto de ${categoria} en ${applicationName}";
+"Anota un gasto de ${categoria} en ${applicationName}" = "Anota un gasto de ${categoria} en ${applicationName}";
+"Nuevo gasto de ${categoria} en ${applicationName}" = "Nuevo gasto de ${categoria} en ${applicationName}";
+"Gasto de ${categoria} en ${applicationName}" = "Gasto de ${categoria} en ${applicationName}";
