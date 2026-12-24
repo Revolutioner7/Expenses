@@ -1452,3 +1452,7 @@ Caso real: el fijo «2a Hipoteca» (289 €, categoría Vivienda) se apuntó sol
 2. **En el editor de fijos**: si el concepto se llama igual que una categoría (o que una meta con categoría) y la categoría elegida es otra, aparece «Usar la categoría «X»».
 3. **Tarjeta «Posible gasto repetido» en Resumen**: fijo + apunte a mano parecidos (importe a ±10 %), o dos apuntes a mano con mismo nombre e importe el mismo día. Botones «Borrar el de X €» / «Son distintos» (los pares revisados se guardan en `data.duplicadosRevisados`, máximo 200). Compras repetidas en días distintos (acupuntor) no salen.
 Código: `src/lib/duplicados.js` (lógica pura) y `tests/duplicados.test.jsx`. Pendiente de Rodrigo: corregir sus datos de diciembre (decidir si son 288 o 289 €).
+
+### Apuntes del 24 dic de 2026 (sin construir, esperan orden)
+- **Cursor al editar un importe**: Rodrigo dice que, al tocar un número de un gasto para editarlo, el cursor tiene que quedar a un lado (derecha o izquierda, por aclarar) para editarlo rápido. Pendiente: confirmar en qué pantalla (formulario de Nuevo gasto, editor del gasto o la propia fila de Movimientos) y en qué lado.
+- **Mensaje «Gasto añadido»** al anotar un gasto. Hoy solo late el disponible y se ilumina la fila nueva. Propuesta: un aviso breve (toast) abajo, de unos 2 s, que no tape el botón de añadir y respete «reducir movimiento». Por decidir: si lleva «Deshacer» y si sale también con los gastos que llegan por Siri.
