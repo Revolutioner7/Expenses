@@ -1454,5 +1454,6 @@ Caso real: el fijo «2a Hipoteca» (289 €, categoría Vivienda) se apuntó sol
 Código: `src/lib/duplicados.js` (lógica pura) y `tests/duplicados.test.jsx`. Pendiente de Rodrigo: corregir sus datos de diciembre (decidir si son 288 o 289 €).
 
 ### Apuntes del 24 dic de 2026 (sin construir, esperan orden)
-- **Cursor al editar un importe**: Rodrigo dice que, al tocar un número de un gasto para editarlo, el cursor tiene que quedar a un lado (derecha o izquierda, por aclarar) para editarlo rápido. Pendiente: confirmar en qué pantalla (formulario de Nuevo gasto, editor del gasto o la propia fila de Movimientos) y en qué lado.
-- **Mensaje «Gasto añadido»** al anotar un gasto. Hoy solo late el disponible y se ilumina la fila nueva. Propuesta: un aviso breve (toast) abajo, de unos 2 s, que no tape el botón de añadir y respete «reducir movimiento». Por decidir: si lleva «Deshacer» y si sale también con los gastos que llegan por Siri.
+- **Cursor al final al tocar un campo** (aclarado el 25 dic): siempre que se toque una casilla para escribir (nombre, importe o cualquier otra), el cursor va al final del texto, a la derecha, para corregir rápido. En toda la app.
+- **Mensaje «Gasto añadido»** al anotar un gasto (aclarado el 25 dic): aviso breve abajo, unos 2 s, que no tape el botón de añadir y respete «reducir movimiento». Lleva botón «Deshacer». Sale también con los gastos que llegan por Siri al abrir la app.
+- **Selector de categorías en rueda** (25 dic): menú de categorías como una rueda que gira sin fin (estilo selector de fecha del iPhone), con botón para ordenar de la A a la Z y botón para ordenar por recientes. Por aclarar: si sustituye a los chips «4 + Ver más» o va como opción aparte, y en qué pantallas (Nuevo gasto, editor de gasto, fijos).
