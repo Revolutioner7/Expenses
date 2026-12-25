@@ -324,6 +324,23 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-cerrar{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;
   background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;border-radius:50%;}
 .cg-papelera{display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease;}
+/* rueda de categorías (rueda.jsx): gira sin fin, la fila central es la elegida */
+.cg-rueda{position:relative;perspective:600px;border-radius:14px;background:var(--bg);overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);}
+.cg-rueda-banda{position:absolute;left:8px;right:8px;border-radius:10px;background:var(--card);border:1px solid var(--line);pointer-events:none;}
+.cg-rueda-caja{position:relative;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none;}
+.cg-rueda-caja::-webkit-scrollbar{display:none;}
+.cg-rueda-fila{display:flex;align-items:center;justify-content:center;gap:8px;scroll-snap-align:center;cursor:pointer;
+  font-size:16px;color:var(--muted);transform-origin:center;will-change:transform,opacity;user-select:none;}
+.cg-rueda-fila.on{color:var(--ink);font-weight:600;}
+/* aviso «Gasto añadido» */
+.cg-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;
+  display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 10px 10px 16px;border-radius:14px;
+  background:var(--ink);color:var(--card);font-size:14.5px;box-shadow:0 6px 18px rgba(0,0,0,.18);animation:cgToast .32s cubic-bezier(.3,1.4,.5,1);}
+.cg-toast span{white-space:nowrap;}
+.cg-toast button{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer;}
+@keyframes cgToast{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){
   .cg-root *{animation:none!important;transition:none!important;}
 }

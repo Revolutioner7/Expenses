@@ -38,7 +38,8 @@ export async function confirmarGastosSiri(ids) {
 export function incorporarGastosSiri(d, gastos, pagoDefecto = null) {
   const ids = [];
   let nuevos = 0;
-  if (!d || !gastos?.length) return { data: d, ids, nuevos };
+  const nuevosIds = [];   // ids de los gastos anotados ahora (para el aviso «Gasto añadido» con Deshacer)
+  if (!d || !gastos?.length) return { data: d, ids, nuevos, nuevosIds: [] };
   const existe = new Set();
   for (const m of Object.values(d.months || {})) for (const e of m.expenses || []) existe.add(e.id);
   const cats = d.categories || [];
@@ -70,6 +71,7 @@ export function incorporarGastosSiri(d, gastos, pagoDefecto = null) {
     if (conceptoDicho) learned = learnFrom(learned, name, categoryId);
     existe.add(g.id);
     nuevos++;
+    nuevosIds.push(g.id);
   }
-  return { data: nuevos ? { ...d, months, learned } : d, ids, nuevos };
+  return { data: nuevos ? { ...d, months, learned } : d, ids, nuevos, nuevosIds };
 }

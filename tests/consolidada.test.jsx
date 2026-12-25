@@ -422,6 +422,7 @@ describe("Gastos periódicos", () => {
     await act(async () => { setVal(addCard.querySelector("#cg-amt"), "150"); });
     let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
     if (btnVerMas) await act(async () => { click(btnVerMas); });
+    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
     const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
     await act(async () => { click(chip); });
     await act(async () => { click([...addCard.querySelectorAll("button")].find((b) => b.textContent === "Añadir gasto")); });
@@ -490,6 +491,7 @@ describe("Gastos periódicos", () => {
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
     let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
     if (btnVerMas) await act(async () => { click(btnVerMas); });
+    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
     const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
     const img = chip.querySelector("img");
     expect(img).not.toBeNull();
@@ -559,6 +561,7 @@ describe("Gastos periódicos", () => {
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
     let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
     if (btnVerMas) await act(async () => { click(btnVerMas); });
+    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
     const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
     await act(async () => { click(chip); });
     expect(document.getElementById("cg-name").value).toBe("Gastos periódicos");
@@ -588,6 +591,7 @@ describe("Gastos periódicos", () => {
     await act(async () => { setVal(addCard.querySelector("#cg-amt"), "200"); });
     await act(async () => { click([...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos")) || [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más")); });
     // si estaba detrás de "Ver más", lo busco otra vez ya expandido
+    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
     let chipCat = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
     if (chipCat) await act(async () => { click(chipCat); });
     await act(async () => { click([...addCard.querySelectorAll("button")].find((b) => b.textContent === "Añadir gasto")); });

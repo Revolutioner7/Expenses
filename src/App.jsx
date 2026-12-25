@@ -291,6 +291,18 @@ export default function App() {
       .map((x) => x.c);
   }, [data, categories]);
 
+  /* para la rueda de categorías, orden «Recientes»: la última vez que se usó cada una */
+  const recientesCat = useMemo(() => {
+    const ult = {};
+    for (const m of Object.values(data?.months || {})) {
+      for (const e of m.expenses || []) {
+        const k = `${e.date || ""} ${e.time || ""}`;
+        if (!ult[e.categoryId] || k > ult[e.categoryId]) ult[e.categoryId] = k;
+      }
+    }
+    return Object.keys(ult).sort((a, b) => (ult[b] > ult[a] ? 1 : ult[b] < ult[a] ? -1 : 0));
+  }, [data]);
+
   const income = month.incomes.reduce((s, i) => s + i.amount, 0);
   const isSaving = (e) => catById[e.categoryId]?.bucket === "ahorro";
   const saved = month.expenses.filter(isSaving).reduce((s, e) => s + e.amount, 0);
@@ -341,9 +353,18 @@ export default function App() {
       [{ transform: "scale(1)" }, { transform: "scale(1.045)", offset: 0.45 }, { transform: "scale(1)" }],
       { duration: 320, easing: "cubic-bezier(.3,1.6,.5,1)" });
   }, [pulso]);
+  /* aviso «Gasto añadido» con Deshacer (25 dic 2026) */
+  const [avisoAnadido, setAvisoAnadido] = useState(null); // { texto, ids, n }
+  const avisarAnadido = (texto, ids) => setAvisoAnadido((a) => ({ texto, ids, n: (a?.n || 0) + 1 }));
+  useEffect(() => {
+    if (!avisoAnadido) return;
+    const t = setTimeout(() => setAvisoAnadido(null), 3000);
+    return () => clearTimeout(t);
+  }, [avisoAnadido]);
   const addExpense = (exp) => {
     setPulso((p) => p + 1);
     setUltimoNuevo(exp.id);
+    avisarAnadido("Gasto añadido", [exp.id]);
     setData((d) => {
       const target = exp.date.slice(0, 7);
       const cur = d.months[target] || emptyMonth();
@@ -831,6 +852,7 @@ export default function App() {
         let res = null;
         setData((d) => { res = incorporarGastosSiri(d, gastos, pagoPorDefectoRef.current); return res.data; });
         await new Promise((r) => setTimeout(r, 100));   // deja que React aplique el cambio
+        if (res?.nuevosIds?.length) avisarAnadido(res.nuevosIds.length === 1 ? "Gasto de Siri añadido" : `${res.nuevosIds.length} gastos de Siri añadidos`, res.nuevosIds);
         if (res?.ids?.length) await confirmarGastosSiri(res.ids);
         // los recién anotados se quitan de la cola en una segunda pasada, cuando ya están guardados
         if (res?.nuevos) { clearTimeout(segunda); segunda = setTimeout(recoger, 2000); }
@@ -1814,6 +1836,7 @@ export default function App() {
               categories={chipOrder}
               learned={data.learned}
               onAdd={anotarGasto}
+              recientes={recientesCat}
               justCreated={lastNewCat}
               onNewCategory={() => setSheet({ type: "cat", payload: null })}
               bancos={bancos}
@@ -2945,6 +2968,7 @@ export default function App() {
 
       {sheet?.type === "fixed" && (
         <FixedEditor
+          recientes={recientesCat}
           item={sheet.payload}
           defaultKind={sheet.defaultKind}
           categories={chipOrder}
@@ -2988,6 +3012,7 @@ export default function App() {
 
       {sheet?.type === "expense" && (
         <ExpenseEditor
+          recientes={recientesCat}
           expense={sheet.payload}
           categories={categories}
           bancos={bancos}
@@ -3135,6 +3160,19 @@ export default function App() {
       {avisoReparto && (
         <AvisoReparto ingreso={avisoReparto.ingreso} filas={avisoReparto.filas}
           onHecho={repartoHecho} onNo={() => setAvisoReparto(null)} />
+      )}
+
+      {avisoAnadido && (
+        <div key={avisoAnadido.n} className="cg-toast" role="status" aria-live="polite">
+          <span>{avisoAnadido.texto}</span>
+          <button onClick={() => {
+            const ids = new Set(avisoAnadido.ids);
+            setData((d) => ({ ...d, months: Object.fromEntries(Object.entries(d.months).map(([k, m]) =>
+              [k, { ...m, expenses: m.expenses.filter((x) => !ids.has(x.id)) }])) }));
+            confirmarGastosSiri(avisoAnadido.ids.filter((id) => String(id).startsWith("siri-")));   // que Siri no lo vuelva a traer
+            setAvisoAnadido(null);
+          }}>Deshacer</button>
+        </div>
       )}
 
       {avisoDuplicado && (

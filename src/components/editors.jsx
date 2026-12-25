@@ -1,3 +1,4 @@
+import { RuedaCategorias, cuatroConElegida } from "./rueda.jsx";
 import React, { useState, useEffect, useMemo } from "react";
 import { Sheet, BancoPicker, FormaPagoToggle, CatMark } from "./ui.jsx";
 import { SWATCHES, BUCKETS, EMOJI_ALL, FREQS } from "../constants.js";
@@ -424,11 +425,11 @@ export function MetaEditor({ meta, aportado, ingresoMensualEstimado, necesidadFi
 }
 
 /* ── editor de gasto ── */
-export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, onAddBanco, onSave, onDelete, onClose, formaPagoActivada }) {
+export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, onAddBanco, onSave, onDelete, onClose, formaPagoActivada, recientes }) {
   const [name, setName] = useState(expense.name);
   const [amount, setAmount] = useState(String(expense.amount).replace(".", ","));
   const [categoryId, setCategoryId] = useState(expense.categoryId);
-  const [catExpanded, setCatExpanded] = useState(() => !categories.slice(0, 4).some((c) => c.id === expense.categoryId));
+  const [rueda, setRueda] = useState(false);
   const [date, setDate] = useState(expense.date);
   const [time, setTime] = useState(expense.time || "");
   const [formaPago, setFormaPago] = useState(expense.formaPago || null);
@@ -462,14 +463,14 @@ export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, on
       <div style={{ marginTop: 12 }}>
         <span className="cg-lab">Categoría</span>
         <div className="cg-chips">
-          {(catExpanded ? categories : categories.slice(0, 4)).map((c) => (
+          {cuatroConElegida(categories, categoryId).map((c) => (
             <button key={c.id} className={`cg-chip ${categoryId === c.id ? "on" : ""}`}
               style={{
                 ...(categoryId === c.id ? { background: c.color } : undefined),
                 ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
               }}
               onClick={() => {
-                setCategoryId(c.id); setCatExpanded(false);
+                setCategoryId(c.id);
                 if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
               }}>
               <span><CatMark c={c} size={16} /></span>{c.name}
@@ -478,9 +479,12 @@ export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, on
         </div>
         {categories.length > 4 && (
           <div style={{ textAlign: "right", marginTop: 6 }}>
-            <button className="cg-vermas" onClick={() => setCatExpanded((v) => !v)}>
-              {catExpanded ? "Ver menos" : "Ver más"}
-            </button>
+            <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
+            {rueda && (
+              <RuedaCategorias categories={categories} recientes={recientes} selectedId={categoryId}
+                onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }}
+                onClose={() => setRueda(false)} />
+            )}
           </div>
         )}
       </div>
@@ -571,7 +575,7 @@ export function IncomeEditor({ income, bancos, masUsadoBancoId, onAddBanco, onSa
 
 /* ── formulario de alta ── */
 
-export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, masUsadoBancoId, onAddBanco, metas, gastosPeriodicosActivado, onCrearMiniMeta, onSave, onDelete, onClose, onSaveCategory, formaPagoActivada }) {
+export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, masUsadoBancoId, onAddBanco, metas, gastosPeriodicosActivado, onCrearMiniMeta, onSave, onDelete, onClose, onSaveCategory, formaPagoActivada, recientes }) {
   const [fijoId] = useState(() => item?.id || uid());
   const [kind, setKind] = useState(item?.kind || defaultKind || "gasto");
   const [name, setName] = useState(item?.name || "");
@@ -583,7 +587,7 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
   const [hasta, setHasta] = useState(item?.hasta || "");
   const [auto, setAuto] = useState(item?.auto !== false);
   const [newCat, setNewCat] = useState(false);
-  const [catExpanded, setCatExpanded] = useState(() => categoryId ? !categories.slice(0, 4).some((c) => c.id === categoryId) : false);
+  const [rueda, setRueda] = useState(false);
   const [formaPago, setFormaPago] = useState(item?.formaPago || null);
   const [bancoId, setBancoId] = useState(item?.bancoId || null);
   const [avisoMiniMeta, setAvisoMiniMeta] = useState(null);
@@ -615,7 +619,7 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
             onChange={(e) => setName(e.target.value)} />
           {proponerCat && (
             <button type="button" className="cg-vermas cg-entra" style={{ padding: "6px 0", minHeight: 36 }}
-              onClick={() => { setCategoryId(proponerCat.id); setCatExpanded(!categories.slice(0, 4).some((c) => c.id === proponerCat.id)); }}>
+              onClick={() => setCategoryId(proponerCat.id)}>
               Usar la categoría «{proponerCat.name}»
             </button>
           )}
@@ -683,14 +687,14 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
         <div style={{ marginTop: 12 }}>
           <span className="cg-lab">Categoría</span>
           <div className="cg-chips">
-            {(catExpanded ? categories : categories.slice(0, 4)).map((c) => (
+            {cuatroConElegida(categories, categoryId).map((c) => (
               <button key={c.id} className={`cg-chip ${categoryId === c.id ? "on" : ""}`}
                 style={{
                   ...(categoryId === c.id ? { background: c.color } : undefined),
                   ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
                 }}
                 onClick={() => {
-                  setCategoryId(c.id); setCatExpanded(false);
+                  setCategoryId(c.id);
                   if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
                 }}>
                 <span><CatMark c={c} size={16} /></span>{c.name}
@@ -700,9 +704,12 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
           </div>
           {categories.length > 4 && (
             <div style={{ textAlign: "right", marginTop: 6 }}>
-              <button className="cg-vermas" onClick={() => setCatExpanded((v) => !v)}>
-                {catExpanded ? "Ver menos" : "Ver más"}
-              </button>
+              <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
+              {rueda && (
+                <RuedaCategorias categories={categories} recientes={recientes} selectedId={categoryId}
+                  onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }}
+                  onClose={() => setRueda(false)} />
+              )}
             </div>
           )}
         </div>

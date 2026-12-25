@@ -1,16 +1,17 @@
+import { RuedaCategorias, cuatroConElegida } from "./rueda.jsx";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Sheet, BancoPicker, FormaPagoToggle, CatMark, imagenDeCategoria } from "./ui.jsx";
 import { uid, eur, todayISO, nowHM, parseAmount, detectCategory, monthLabel, sortKey, stampLabel } from "../lib/utils.js";
 
 /* ── formulario de alta ── */
-export function AddExpense({ categories, learned, onAdd, onNewCategory, justCreated, bancos, masUsadoBancoId, formaPagoDefecto, formaPagoEsExplicita, onAddBanco, prefillNonce, prefillCategoryId, prefillName, formaPagoActivada }) {
+export function AddExpense({ categories, learned, onAdd, onNewCategory, justCreated, bancos, masUsadoBancoId, formaPagoDefecto, formaPagoEsExplicita, onAddBanco, prefillNonce, prefillCategoryId, prefillName, formaPagoActivada, recientes }) {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(null);
   const [touched, setTouched] = useState(false);
   const [date, setDate] = useState(todayISO());
   const [showDate, setShowDate] = useState(false);
-  const [catExpanded, setCatExpanded] = useState(false);
+  const [rueda, setRueda] = useState(false);
   const [formaPago, setFormaPago] = useState(formaPagoDefecto?.formaPago || null);
   const [bancoId, setBancoId] = useState(formaPagoDefecto?.bancoId || null);
   const [mostrarPicker, setMostrarPicker] = useState(false);
@@ -31,18 +32,7 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillNonce]);
   const selected = touched ? categoryId : guess || categoryId;
-  const topCats = useMemo(() => {
-    const base = categories.slice(0, 4);
-    if (selected && !base.some((c) => c.id === selected)) {
-      const elegida = categories.find((c) => c.id === selected);
-      if (elegida) return [elegida, ...base.slice(0, 3)];
-    }
-    return base;
-  }, [categories, selected]);
-  useEffect(() => {
-    if (selected && !topCats.some((c) => c.id === selected)) setCatExpanded(true);
-  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
-  const visibleCats = catExpanded ? categories : topCats;
+  const visibleCats = useMemo(() => cuatroConElegida(categories, selected), [categories, selected]);
   const value = parseAmount(amount);
   const valid = name.trim() && !isNaN(value) && value > 0 && selected;
   const bancoElegido = bancos?.find((b) => b.id === bancoId) || null;
@@ -61,7 +51,7 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
     if (!valid) return;
     onAdd({ id: uid(), name: name.trim(), amount: value, categoryId: selected, date, time: nowHM(), formaPago, bancoId: (formaPago === "banco" || formaPago === "domiciliado") ? bancoId : null });
     setName(""); setAmount(""); setCategoryId(null); setTouched(false);
-    setDate(todayISO()); setShowDate(false); setCatExpanded(false);
+    setDate(todayISO()); setShowDate(false);
     setFormaPago(formaPagoDefecto?.formaPago || null); setBancoId(formaPagoDefecto?.bancoId || null); setMostrarPicker(false); setFormaPagoExpandida(false);
     nameRef.current?.focus();
   };
@@ -114,7 +104,7 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
                 ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
               }}
               onClick={() => {
-                setCategoryId(c.id); setTouched(true); setCatExpanded(false);
+                setCategoryId(c.id); setTouched(true);
                 if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
               }}>
               <span><CatMark c={c} size={16} /></span>{c.name}
@@ -124,10 +114,16 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
         </div>
         {categories.length > 4 && (
           <div style={{ textAlign: "right", marginTop: 6 }}>
-            <button className="cg-vermas" onClick={() => setCatExpanded((v) => !v)}>
-              {catExpanded ? "Ver menos" : "Ver más"}
-            </button>
+            <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
           </div>
+        )}
+        {rueda && (
+          <RuedaCategorias categories={categories} recientes={recientes} selectedId={selected}
+            onPick={(id) => {
+              setCategoryId(id); setTouched(true);
+              if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
+            }}
+            onClose={() => setRueda(false)} />
         )}
       </div>
 

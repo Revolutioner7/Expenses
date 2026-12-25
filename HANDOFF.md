@@ -1453,6 +1453,11 @@ Caso real: el fijo «2a Hipoteca» (289 €, categoría Vivienda) se apuntó sol
 3. **Tarjeta «Posible gasto repetido» en Resumen**: fijo + apunte a mano parecidos (importe a ±10 %), o dos apuntes a mano con mismo nombre e importe el mismo día. Botones «Borrar el de X €» / «Son distintos» (los pares revisados se guardan en `data.duplicadosRevisados`, máximo 200). Compras repetidas en días distintos (acupuntor) no salen.
 Código: `src/lib/duplicados.js` (lógica pura) y `tests/duplicados.test.jsx`. Pendiente de Rodrigo: corregir sus datos de diciembre (decidir si son 288 o 289 €).
 
+### Construido el 25 dic de 2026 (Rodrigo: «hazlo»; va en la 1.2)
+- **Cursor al final** al tocar cualquier casilla de texto o importe: `src/lib/cursorFinal.js`, instalado en `main.jsx`. Solo en el toque que abre la casilla; si ya estás escribiendo, el cursor va donde toques.
+- **Aviso «Gasto añadido» con Deshacer**: barra oscura abajo, 3 s (`avisoAnadido` en App, estilos `.cg-toast`). Sale al anotar a mano y con los gastos de Siri («Gasto de Siri añadido» / «N gastos de Siri añadidos»; `incorporarGastosSiri` devuelve `nuevosIds`). Deshacer borra esos gastos y los quita también de la cola de Siri para que no vuelvan.
+- **Rueda de categorías**: `src/components/rueda.jsx`. Se mantienen las 4 más usadas a un toque (con la elegida delante si es otra); «Ver más» abre la rueda en vez de desplegar todos los chips, en Nuevo gasto, el editor de gastos y los fijos. Gira sin fin (la lista se repite y salta a la copia del medio al pararse), botones A-Z y Recientes (última vez usada, `recientesCat` en App). Un toque en cualquier fila la elige; también se puede girar y pulsar «Elegir «X»». Pruebas: `tests/rueda.test.jsx`.
+
 ### Apuntes del 24 dic de 2026 (sin construir, esperan orden)
 - **Cursor al final al tocar un campo** (aclarado el 25 dic): siempre que se toque una casilla para escribir (nombre, importe o cualquier otra), el cursor va al final del texto, a la derecha, para corregir rápido. En toda la app.
 - **Mensaje «Gasto añadido»** al anotar un gasto (aclarado el 25 dic): aviso breve abajo, unos 2 s, que no tape el botón de añadir y respete «reducir movimiento». Lleva botón «Deshacer». Sale también con los gastos que llegan por Siri al abrir la app.
