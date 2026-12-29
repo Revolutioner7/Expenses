@@ -324,6 +324,17 @@ label.cg-lab{display:block;font-size:13px;font-weight:500;color:var(--muted);mar
 .cg-cerrar{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;
   background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;border-radius:50%;}
 .cg-papelera{display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease;}
+/* foto del ticket */
+.cg-camara{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink);}
+.cg-leyendo{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:cgGira .8s linear infinite;}
+@keyframes cgGira{to{transform:rotate(360deg)}}
+.cg-ticketaviso{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:6px 10px;border-radius:10px;background:var(--bg);font-size:13.5px;}
+.cg-ticket{margin:0;padding:14px;border-radius:12px;background:var(--bg);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.5;
+  white-space:pre;overflow-x:auto;max-height:60vh;color:var(--ink);}
+/* selector de categoría en una línea (opción B): abre la rueda */
+.cg-catsel{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;
+  font:inherit;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;}
+.cg-catsel-nombre{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 /* rueda de categorías (rueda.jsx): gira sin fin, la fila central es la elegida */
 .cg-rueda{position:relative;perspective:600px;border-radius:14px;background:var(--bg);overflow:hidden;
   -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);}

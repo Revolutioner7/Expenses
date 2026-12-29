@@ -38,6 +38,13 @@ async function montar(seedData, opts = {}) {
 }
 
 const click = (el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+// la categoría se elige en una línea que abre la rueda (opción B, 29 dic 2026)
+const elegirCat = async (scope, nombre) => {
+  await act(async () => { click(scope.querySelector(".cg-catsel")); });
+  const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes(nombre));
+  await act(async () => { click(fila); });
+};
+const catElegida = (scope) => scope.querySelector(".cg-catsel")?.textContent || "";
 const setVal = (el, v) => {
   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(el, v);
   el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -388,9 +395,8 @@ describe("Gastos periódicos", () => {
 
     // la categoría única debe existir ya, y ser seleccionable en Nuevo gasto
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
-    let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
-    if (btnVerMas) await act(async () => { click(btnVerMas); });
-    expect(addCard.textContent).toContain("Gastos periódicos");
+    await elegirCat(addCard, "Gastos periódicos");
+    expect(catElegida(addCard)).toContain("Gastos periódicos");
 
     // y la mini-meta ya migrada sigue contando el aporte de 50€ que ya tenía (no se pierde el rastro)
     await act(async () => { click([...document.querySelectorAll(".cg-tab")].find((t) => t.textContent === "Metas")); });
@@ -420,11 +426,7 @@ describe("Gastos periódicos", () => {
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
     await act(async () => { setVal(addCard.querySelector("#cg-name"), "Aporte 2"); });
     await act(async () => { setVal(addCard.querySelector("#cg-amt"), "150"); });
-    let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
-    if (btnVerMas) await act(async () => { click(btnVerMas); });
-    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
-    const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
-    await act(async () => { click(chip); });
+    await elegirCat(addCard, "Gastos periódicos");
     await act(async () => { click([...addCard.querySelectorAll("button")].find((b) => b.textContent === "Añadir gasto")); });
     await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
 
@@ -435,7 +437,7 @@ describe("Gastos periódicos", () => {
   });
 
 
-  it("la categoría adivinada aparece entre las primeras, sin tener que tocar Ver más", async () => {
+  it("la categoría adivinada sale ya puesta en la línea de categoría", async () => {
     const seed = { version: 8,
       categories: [
         { id: "c1", name: "Cat1", emoji: "1️⃣", color: "#111", bucket: "necesidad" },
@@ -452,11 +454,9 @@ describe("Gastos periódicos", () => {
     await act(async () => { setVal(addCard.querySelector("#cg-name"), "Farmacia del centro"); });
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
 
-    // Salud, la adivinada, debe estar entre las 4 visibles, sin necesitar tocar nada más
-    expect(addCard.textContent).toContain("Salud");
-    const chips = [...addCard.querySelectorAll(".cg-chip")];
-    expect(chips.length).toBe(5); // 4 categorías visibles + "+ Nueva" (que también lleva la clase cg-chip)
-    expect(chips.some((c) => c.textContent.includes("Salud"))).toBe(true);
+    // Salud, la adivinada, sale ya puesta en la línea de categoría, sin tocar nada más
+    expect(catElegida(addCard)).toContain("Salud");
+    expect(catElegida(addCard)).toContain("detectada");
   });
 
 
@@ -489,17 +489,16 @@ describe("Gastos periódicos", () => {
     };
     await montar(seed, { seedOnboard: { done: true, installId: "x", avisoActualizacionVisto: true } });
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
-    let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
-    if (btnVerMas) await act(async () => { click(btnVerMas); });
-    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
-    const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
+    await elegirCat(addCard, "Gastos periódicos");
+    const chip = addCard.querySelector(".cg-catsel");
     const img = chip.querySelector("img");
     expect(img).not.toBeNull();
     expect(img.getAttribute("src")).toBe("./gastos-periodicos.png");
     expect(chip.textContent).not.toContain("🗓️"); // el emoji de texto ya no se muestra para esta categoría
 
     // y una categoría normal sigue mostrando su emoji de siempre, sin imagen
-    const chipNormal = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Supermercado"));
+    await elegirCat(addCard, "Supermercado");
+    const chipNormal = addCard.querySelector(".cg-catsel");
     expect(chipNormal.querySelector("img")).toBeNull();
   });
 
@@ -546,8 +545,7 @@ describe("Gastos periódicos", () => {
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
     expect(addCard).not.toBeUndefined();
     expect(document.getElementById("cg-name").value).toBe("Gastos periódicos");
-    const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
-    expect(chip.className).toContain("on");
+    expect(catElegida(addCard)).toContain("Gastos periódicos");
   });
 
   it("tocar el chip 'Gastos periódicos' con el Concepto en blanco lo autocompleta", async () => {
@@ -559,11 +557,7 @@ describe("Gastos periódicos", () => {
     };
     await montar(seed, { seedOnboard: { done: true, installId: "x", avisoActualizacionVisto: true } });
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
-    let btnVerMas = [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más");
-    if (btnVerMas) await act(async () => { click(btnVerMas); });
-    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
-    const chip = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
-    await act(async () => { click(chip); });
+    await elegirCat(addCard, "Gastos periódicos");
     expect(document.getElementById("cg-name").value).toBe("Gastos periódicos");
   });
 
@@ -589,11 +583,7 @@ describe("Gastos periódicos", () => {
     const addCard = [...document.querySelectorAll(".cg-card")].find((c) => c.textContent.includes("Nuevo gasto"));
     await act(async () => { setVal(addCard.querySelector("#cg-name"), "Aporte periódicos"); });
     await act(async () => { setVal(addCard.querySelector("#cg-amt"), "200"); });
-    await act(async () => { click([...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos")) || [...addCard.querySelectorAll("button")].find((b) => b.textContent === "Ver más")); });
-    // si estaba detrás de "Ver más", lo busco otra vez ya expandido
-    { const fila = [...document.querySelectorAll(".cg-rueda-fila")].find((f) => f.textContent.includes("Gastos periódicos")); if (fila) await act(async () => { click(fila); }); } // "Ver más" abre la rueda de categorías
-    let chipCat = [...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Gastos periódicos"));
-    if (chipCat) await act(async () => { click(chipCat); });
+    await elegirCat(addCard, "Gastos periódicos");
     await act(async () => { click([...addCard.querySelectorAll("button")].find((b) => b.textContent === "Añadir gasto")); });
     await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
 
@@ -615,7 +605,7 @@ describe("Gastos periódicos", () => {
     const sheet = document.querySelector(".cg-sheet");
     await act(async () => { setVal(sheet.querySelector("#cg-fname"), "Seguro del coche"); });
     await act(async () => { setVal(sheet.querySelector("#cg-famt"), "1200"); });
-    await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Supermercado"))); });
+    await elegirCat(sheet, "Supermercado");
     await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent === "Anual")); });
 
     expect(sheet.textContent).not.toContain("¿Apartamos dinero para este gasto?"); // ya no pide confirmación
@@ -639,7 +629,7 @@ describe("Gastos periódicos", () => {
     const sheet = document.querySelector(".cg-sheet");
     await act(async () => { setVal(sheet.querySelector("#cg-fname"), "Seguro del coche"); });
     await act(async () => { setVal(sheet.querySelector("#cg-famt"), "1200"); });
-    await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Supermercado"))); });
+    await elegirCat(sheet, "Supermercado");
     await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent === "Anual")); });
     expect(sheet.textContent).not.toContain("¿Apartamos dinero para este gasto?");
   });
@@ -725,7 +715,7 @@ describe("Gastos periódicos", () => {
     const sheet = document.querySelector(".cg-sheet");
     await act(async () => { setVal(sheet.querySelector("#cg-fname"), "Seguro"); });
     await act(async () => { setVal(sheet.querySelector("#cg-famt"), "600"); });
-    await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Supermercado"))); });
+    await elegirCat(sheet, "Supermercado");
     await act(async () => { click([...sheet.querySelectorAll(".cg-chip")].find((c) => c.textContent === "Trimestral")); });
     expect(sheet.textContent).not.toContain("¿Apartamos dinero para este gasto?"); // ya no pide confirmación
     await act(async () => { click([...sheet.querySelectorAll("button")].find((b) => b.textContent === "Crear fijo")); });
@@ -779,7 +769,7 @@ describe("Gastos periódicos", () => {
 });
 
 describe("Fijos: categorías colapsadas y buscador", () => {
-  it("el selector de categoría al editar un fijo usa el patrón de siempre (4 + Nueva + ver más)", async () => {
+  it("el selector de categoría al editar un fijo es una línea que abre la rueda (con + Nueva categoría)", async () => {
     const seed = {
       version: 8,
       categories: [...CATS,
@@ -797,8 +787,11 @@ describe("Fijos: categorías colapsadas y buscador", () => {
     const nombresCategorias = ["Supermercado", "Ocio", "Comer fuera", "Fondo de ahorro", "Transporte", "Salud"];
     const sheet = document.querySelector(".cg-sheet");
     const chipsCategoria = [...sheet.querySelectorAll(".cg-chip")].filter((c) => nombresCategorias.some((n) => c.textContent.includes(n)));
-    expect(chipsCategoria.length).toBe(4);
-    expect(sheet.querySelector(".cg-vermas")).not.toBeNull();
+    expect(chipsCategoria.length).toBe(0); // ya no hay chips apilados: una línea que abre la rueda
+    await act(async () => { click(sheet.querySelector(".cg-catsel")); });
+    const filas = [...document.querySelectorAll(".cg-rueda-fila")].map((f) => f.textContent);
+    expect(nombresCategorias.every((n) => filas.some((f) => f.includes(n)))).toBe(true);
+    expect([...document.querySelectorAll("button")].some((b) => b.textContent === "+ Nueva categoría")).toBe(true);
   });
 
   it("busca fijos dados de alta por nombre y por categoría", async () => {
@@ -1247,7 +1240,7 @@ describe("Bancos y forma de pago", () => {
     // añadir el gasto sin tocar la forma de pago: se guarda con el valor por defecto
     await act(async () => { setVal(document.getElementById("cg-name"), "Compra rápida"); });
     await act(async () => { setVal(document.getElementById("cg-amt"), "12"); });
-    await act(async () => { click([...addCard.querySelectorAll(".cg-chip")].find((c) => c.textContent.includes("Supermercado"))); });
+    await elegirCat(addCard, "Supermercado");
     await act(async () => { click([...addCard.querySelectorAll("button")].find((b) => b.textContent === "Añadir gasto")); });
     await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
 

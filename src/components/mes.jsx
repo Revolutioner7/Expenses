@@ -1,4 +1,6 @@
-import { RuedaCategorias, cuatroConElegida } from "./rueda.jsx";
+import { SelectorCategoria } from "./rueda.jsx";
+import { IconoCamara, HojaTicket } from "./ticket.jsx";
+import { ticketDisponible, escanearTicket, textoDeLineas, leerTicket } from "../lib/ticket.js";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Sheet, BancoPicker, FormaPagoToggle, CatMark, imagenDeCategoria } from "./ui.jsx";
 import { uid, eur, todayISO, nowHM, parseAmount, detectCategory, monthLabel, sortKey, stampLabel } from "../lib/utils.js";
@@ -11,12 +13,39 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
   const [touched, setTouched] = useState(false);
   const [date, setDate] = useState(todayISO());
   const [showDate, setShowDate] = useState(false);
-  const [rueda, setRueda] = useState(false);
   const [formaPago, setFormaPago] = useState(formaPagoDefecto?.formaPago || null);
   const [bancoId, setBancoId] = useState(formaPagoDefecto?.bancoId || null);
   const [mostrarPicker, setMostrarPicker] = useState(false);
   const [formaPagoExpandida, setFormaPagoExpandida] = useState(false);
   const nameRef = useRef(null);
+  /* foto del ticket (solo iPhone): se guarda el texto, no la foto */
+  const [ticket, setTicket] = useState(null);
+  const [verTicket, setVerTicket] = useState(false);
+  const [leyendo, setLeyendo] = useState(false);
+  const [avisoTicket, setAvisoTicket] = useState(null);
+  const hacerFotoTicket = async () => {
+    if (leyendo) return;
+    setLeyendo(true); setAvisoTicket(null);
+    try {
+      const trozos = await escanearTicket();
+      if (trozos === null) return;   // cancelado
+      const texto = textoDeLineas(trozos);
+      if (!texto) { setAvisoTicket("No he podido leer el ticket. Prueba con más luz o más cerca."); return; }
+      const r = leerTicket(texto, todayISO());
+      if (r.comercio) setName(r.comercio);
+      if (r.total) setAmount(r.total.toFixed(2).replace(".", ","));
+      if (r.fecha && r.fecha !== todayISO()) { setDate(r.fecha); setShowDate(true); }
+      if (r.formaPago && formaPagoActivada !== false) {
+        setFormaPago(r.formaPago);
+        if (r.formaPago === "banco" && !bancoId) setBancoId(formaPagoDefecto?.bancoId || masUsadoBancoId || null);
+      }
+      setTouched(false);   // la categoría la propone el nombre del comercio
+      setTicket(texto);
+      if (!r.total) { setAvisoTicket("No he encontrado el total: escríbelo tú."); setTimeout(() => importeRef.current?.focus(), 50); }
+    } catch (e) {
+      setAvisoTicket("No he podido abrir la cámara.");
+    } finally { setLeyendo(false); }
+  };
 
   const guess = useMemo(
     () => (touched ? null : detectCategory(name, categories, learned)),
@@ -32,7 +61,6 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillNonce]);
   const selected = touched ? categoryId : guess || categoryId;
-  const visibleCats = useMemo(() => cuatroConElegida(categories, selected), [categories, selected]);
   const value = parseAmount(amount);
   const valid = name.trim() && !isNaN(value) && value > 0 && selected;
   const bancoElegido = bancos?.find((b) => b.id === bancoId) || null;
@@ -49,8 +77,8 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
 
   const submit = () => {
     if (!valid) return;
-    onAdd({ id: uid(), name: name.trim(), amount: value, categoryId: selected, date, time: nowHM(), formaPago, bancoId: (formaPago === "banco" || formaPago === "domiciliado") ? bancoId : null });
-    setName(""); setAmount(""); setCategoryId(null); setTouched(false);
+    onAdd({ id: uid(), name: name.trim(), amount: value, categoryId: selected, date, time: nowHM(), formaPago, bancoId: (formaPago === "banco" || formaPago === "domiciliado") ? bancoId : null, ...(ticket ? { ticket } : {}) });
+    setName(""); setAmount(""); setCategoryId(null); setTouched(false); setTicket(null); setAvisoTicket(null);
     setDate(todayISO()); setShowDate(false);
     setFormaPago(formaPagoDefecto?.formaPago || null); setBancoId(formaPagoDefecto?.bancoId || null); setMostrarPicker(false); setFormaPagoExpandida(false);
     nameRef.current?.focus();
@@ -58,8 +86,29 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
 
   return (
     <div className="cg-card">
-      <h2 className="cg-title">Nuevo gasto</h2>
-      <div className="cg-row">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <h2 className="cg-title" style={{ margin: 0 }}>Nuevo gasto</h2>
+        {ticketDisponible() && (
+          <button className="cg-navbtn cg-camara" onClick={hacerFotoTicket} disabled={leyendo}
+            aria-label="Añadir desde una foto del ticket" title="Foto del ticket">
+            {leyendo ? <span className="cg-leyendo" aria-hidden="true" /> : <IconoCamara />}
+          </button>
+        )}
+      </div>
+      {(ticket || avisoTicket) && (
+        <div className="cg-ticketaviso cg-entra" role="status">
+          {ticket && <span>🧾 Ticket leído</span>}
+          {avisoTicket && <span style={{ color: "var(--muted)" }}>{avisoTicket}</span>}
+          {ticket && (
+            <span style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
+              <button className="cg-vermas" onClick={() => setVerTicket(true)}>Ver</button>
+              <button className="cg-vermas" onClick={() => { setTicket(null); setAvisoTicket(null); }}>Quitar</button>
+            </span>
+          )}
+        </div>
+      )}
+      {verTicket && ticket && <HojaTicket texto={ticket} onClose={() => setVerTicket(false)} />}
+      <div className="cg-row" style={{ marginTop: 12 }}>
         <div className="cg-field">
           <label className="cg-lab" htmlFor="cg-name">Concepto</label>
           <input id="cg-name" ref={nameRef} className="cg-input" placeholder="Mercadona, gasolina…"
@@ -88,43 +137,14 @@ export function AddExpense({ categories, learned, onAdd, onNewCategory, justCrea
       )}
 
       <div style={{ marginTop: 12 }}>
-        <span className="cg-lab">
-          Categoría
-          {guess && (
-            <span className="cg-guess">
-              · detectada: {categories.find((c) => c.id === guess)?.name}
-            </span>
-          )}
-        </span>
-        <div className="cg-chips">
-          {visibleCats.map((c) => (
-            <button key={c.id} className={`cg-chip ${selected === c.id ? "on" : ""}`}
-              style={{
-                ...(selected === c.id ? { background: c.color } : undefined),
-                ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
-              }}
-              onClick={() => {
-                setCategoryId(c.id); setTouched(true);
-                if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
-              }}>
-              <span><CatMark c={c} size={16} /></span>{c.name}
-            </button>
-          ))}
-          <button className="cg-chip add" onClick={onNewCategory}>+ Nueva</button>
-        </div>
-        {categories.length > 4 && (
-          <div style={{ textAlign: "right", marginTop: 6 }}>
-            <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
-          </div>
-        )}
-        {rueda && (
-          <RuedaCategorias categories={categories} recientes={recientes} selectedId={selected}
-            onPick={(id) => {
-              setCategoryId(id); setTouched(true);
-              if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
-            }}
-            onClose={() => setRueda(false)} />
-        )}
+        <label className="cg-lab" htmlFor="cg-cat">Categoría</label>
+        <SelectorCategoria categories={categories} recientes={recientes} selectedId={selected}
+          detectada={!touched && !!guess && selected === guess}
+          onPick={(id) => {
+            setCategoryId(id); setTouched(true);
+            if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
+          }}
+          onNueva={onNewCategory} />
       </div>
 
       {formaPagoActivada !== false && (

@@ -30,7 +30,7 @@ export function ordenarCategorias(categories, orden, recientes = []) {
 
 const sinMovimiento = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function RuedaCategorias({ categories, recientes, selectedId, onPick, onClose }) {
+export function RuedaCategorias({ categories, recientes, selectedId, onPick, onClose, onNueva }) {
   const [orden, setOrden] = useState("az");
   const lista = useMemo(() => ordenarCategorias(categories, orden, recientes), [categories, orden, recientes]);
   const n = lista.length;
@@ -128,8 +128,37 @@ export function RuedaCategorias({ categories, recientes, selectedId, onPick, onC
         <button className="cg-btn" style={{ marginTop: 14 }} disabled={!actual} onClick={() => elegir(actual)}>
           {actual ? `Elegir «${actual.name}»` : "Elegir"}
         </button>
+        {onNueva && (
+          <div style={{ textAlign: "center", marginTop: 8 }}>
+            <button className="cg-vermas" style={{ minHeight: 44 }} onClick={() => { onClose(); onNueva(); }}>+ Nueva categoría</button>
+          </div>
+        )}
       </div>
     </div>,
     document.querySelector(".cg-root") || document.body   // dentro de .cg-root: misma tipografía y medidas; fuera de la hoja de debajo
+  );
+}
+
+/* ── Selector de categoría, opción B (29 dic 2026): una sola línea con el icono y el nombre de la
+   categoría elegida (o detectada); al tocarla sube la rueda. Sustituye a los chips apilados. ── */
+export function SelectorCategoria({ id = "cg-cat", categories, recientes, selectedId, onPick, onNueva, detectada }) {
+  const [abierta, setAbierta] = useState(false);
+  const c = (categories || []).find((x) => x.id === selectedId) || null;
+  return (
+    <>
+      <button type="button" id={id} className="cg-input cg-catsel" aria-haspopup="dialog"
+        aria-label={c ? `Categoría: ${c.name}. Cambiar` : "Elegir categoría"} onClick={() => setAbierta(true)}>
+        {c ? (
+          <span className="cg-catsel-nombre"><CatMark c={c} size={18} /><span>{c.name}</span>
+            {detectada && <span className="cg-guess" style={{ marginLeft: 2 }}>· detectada</span>}
+          </span>
+        ) : <span style={{ color: "var(--muted)" }}>Elegir categoría</span>}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--muted)", flexShrink: 0 }}><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      {abierta && (
+        <RuedaCategorias categories={categories} recientes={recientes} selectedId={selectedId}
+          onPick={onPick} onNueva={onNueva} onClose={() => setAbierta(false)} />
+      )}
+    </>
   );
 }

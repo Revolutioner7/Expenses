@@ -7,5 +7,6 @@ class DinerikoViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(DinerikoSocialPlugin())
         bridge?.registerPluginInstance(DinerikoSiriPlugin())
+        bridge?.registerPluginInstance(DinerikoTicketPlugin())
     }
 }

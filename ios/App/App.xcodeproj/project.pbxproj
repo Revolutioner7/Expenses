@@ -19,6 +19,7 @@
 		D1E7A0012FF0000100D1E7A0 /* DinerikoSocialPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0022FF0000100D1E7A0 /* DinerikoSocialPlugin.swift */; };
 		D1E7A0032FF0000100D1E7A0 /* DinerikoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */; };
 		D1E7A0062FF0000100D1E7A0 /* DinerikoSiri.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */; };
+		D1E7A00B2FF0000100D1E7A0 /* DinerikoTicket.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E7A00C2FF0000100D1E7A0 /* DinerikoTicket.swift */; };
 		D1E7A0082FF0000100D1E7A0 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = D1E7A00A2FF0000100D1E7A0 /* AppShortcuts.strings */; };
 /* End PBXBuildFile section */
 
@@ -37,6 +38,7 @@
 		D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoViewController.swift; sourceTree = "<group>"; };
 		D1E7A0092FF0000100D1E7A0 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoSiri.swift; sourceTree = "<group>"; };
+		D1E7A00C2FF0000100D1E7A0 /* DinerikoTicket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DinerikoTicket.swift; sourceTree = "<group>"; };
 		D1E7A0052FF0000100D1E7A0 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -77,6 +79,7 @@
 				D1E7A0022FF0000100D1E7A0 /* DinerikoSocialPlugin.swift */,
 				D1E7A0042FF0000100D1E7A0 /* DinerikoViewController.swift */,
 				D1E7A0072FF0000100D1E7A0 /* DinerikoSiri.swift */,
+				D1E7A00C2FF0000100D1E7A0 /* DinerikoTicket.swift */,
 				D1E7A00A2FF0000100D1E7A0 /* AppShortcuts.strings */,
 				D1E7A0052FF0000100D1E7A0 /* App.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
@@ -179,6 +182,7 @@
 				D1E7A0012FF0000100D1E7A0 /* DinerikoSocialPlugin.swift in Sources */,
 				D1E7A0032FF0000100D1E7A0 /* DinerikoViewController.swift in Sources */,
 				D1E7A0062FF0000100D1E7A0 /* DinerikoSiri.swift in Sources */,
+				D1E7A00B2FF0000100D1E7A0 /* DinerikoTicket.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

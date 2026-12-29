@@ -1,4 +1,5 @@
-import { RuedaCategorias, cuatroConElegida } from "./rueda.jsx";
+import { SelectorCategoria } from "./rueda.jsx";
+import { HojaTicket } from "./ticket.jsx";
 import React, { useState, useEffect, useMemo } from "react";
 import { Sheet, BancoPicker, FormaPagoToggle, CatMark } from "./ui.jsx";
 import { SWATCHES, BUCKETS, EMOJI_ALL, FREQS } from "../constants.js";
@@ -429,7 +430,7 @@ export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, on
   const [name, setName] = useState(expense.name);
   const [amount, setAmount] = useState(String(expense.amount).replace(".", ","));
   const [categoryId, setCategoryId] = useState(expense.categoryId);
-  const [rueda, setRueda] = useState(false);
+  const [verTicket, setVerTicket] = useState(false);
   const [date, setDate] = useState(expense.date);
   const [time, setTime] = useState(expense.time || "");
   const [formaPago, setFormaPago] = useState(expense.formaPago || null);
@@ -461,32 +462,16 @@ export function ExpenseEditor({ expense, categories, bancos, masUsadoBancoId, on
         </div>
       </div>
       <div style={{ marginTop: 12 }}>
-        <span className="cg-lab">Categoría</span>
-        <div className="cg-chips">
-          {cuatroConElegida(categories, categoryId).map((c) => (
-            <button key={c.id} className={`cg-chip ${categoryId === c.id ? "on" : ""}`}
-              style={{
-                ...(categoryId === c.id ? { background: c.color } : undefined),
-                ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
-              }}
-              onClick={() => {
-                setCategoryId(c.id);
-                if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
-              }}>
-              <span><CatMark c={c} size={16} /></span>{c.name}
-            </button>
-          ))}
-        </div>
-        {categories.length > 4 && (
-          <div style={{ textAlign: "right", marginTop: 6 }}>
-            <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
-            {rueda && (
-              <RuedaCategorias categories={categories} recientes={recientes} selectedId={categoryId}
-                onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }}
-                onClose={() => setRueda(false)} />
-            )}
+        {expense.ticket && (
+          <div className="cg-ticketaviso" style={{ marginBottom: 12 }}>
+            <span>🧾 Gasto con ticket</span>
+            <button className="cg-vermas" style={{ marginLeft: "auto" }} onClick={() => setVerTicket(true)}>Ver ticket</button>
+            {verTicket && <HojaTicket texto={expense.ticket} onClose={() => setVerTicket(false)} />}
           </div>
         )}
+        <label className="cg-lab" htmlFor="cg-ecat">Categoría</label>
+        <SelectorCategoria id="cg-ecat" categories={categories} recientes={recientes} selectedId={categoryId}
+          onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }} />
       </div>
       {formaPagoActivada !== false && (
       <div style={{ marginTop: 12 }}>
@@ -587,7 +572,6 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
   const [hasta, setHasta] = useState(item?.hasta || "");
   const [auto, setAuto] = useState(item?.auto !== false);
   const [newCat, setNewCat] = useState(false);
-  const [rueda, setRueda] = useState(false);
   const [formaPago, setFormaPago] = useState(item?.formaPago || null);
   const [bancoId, setBancoId] = useState(item?.bancoId || null);
   const [avisoMiniMeta, setAvisoMiniMeta] = useState(null);
@@ -685,33 +669,10 @@ export function FixedEditor({ item, defaultKind, categories, monthKey, bancos, m
 
       {kind === "gasto" && (
         <div style={{ marginTop: 12 }}>
-          <span className="cg-lab">Categoría</span>
-          <div className="cg-chips">
-            {cuatroConElegida(categories, categoryId).map((c) => (
-              <button key={c.id} className={`cg-chip ${categoryId === c.id ? "on" : ""}`}
-                style={{
-                  ...(categoryId === c.id ? { background: c.color } : undefined),
-                  ...(c.id === "gastos-periodicos-compartida" ? { padding: "10px 16px", fontSize: 14.5, fontWeight: 700 } : undefined),
-                }}
-                onClick={() => {
-                  setCategoryId(c.id);
-                  if (c.id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos");
-                }}>
-                <span><CatMark c={c} size={16} /></span>{c.name}
-              </button>
-            ))}
-            <button className="cg-chip add" onClick={() => setNewCat(true)}>+ Nueva</button>
-          </div>
-          {categories.length > 4 && (
-            <div style={{ textAlign: "right", marginTop: 6 }}>
-              <button className="cg-vermas" onClick={() => setRueda(true)}>Ver más</button>
-              {rueda && (
-                <RuedaCategorias categories={categories} recientes={recientes} selectedId={categoryId}
-                  onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }}
-                  onClose={() => setRueda(false)} />
-              )}
-            </div>
-          )}
+          <label className="cg-lab" htmlFor="cg-fcat">Categoría</label>
+          <SelectorCategoria id="cg-fcat" categories={categories} recientes={recientes} selectedId={categoryId}
+            onPick={(id) => { setCategoryId(id); if (id === "gastos-periodicos-compartida" && !name.trim()) setName("Gastos periódicos"); }}
+            onNueva={() => setNewCat(true)} />
         </div>
       )}
 
