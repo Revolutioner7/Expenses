@@ -1196,7 +1196,7 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
   a decidir (Tesseract.js en el navegador es lento y pesado). Un servicio de IA externo leería mejor
   pero saca la foto del dispositivo y tiene coste: rompe el principio 1. Pendiente de Rodrigo:
   si basta con iPhone primero y si se guarda la foto o solo los datos.
-
+  - **Decidido por Rodrigo (29 dic):** solo iPhone al principio (lectura con el Vision de Apple dentro del móvil). La foto NO se guarda: se convierte a texto y se guarda el texto del ticket con el gasto, manteniendo la información y la estructura (líneas en orden, columnas de artículo e importe alineadas). Unos pocos KB por ticket, cifrado con el resto de datos y dentro de las copias.
 - **Gastos compartidos con la pareja, "a lo Tricount"** (25 nov, apunte de Rodrigo, **sin construir**,
   espera su orden y sus respuestas): opcional, solo para quien lo active (apagado por defecto, como el
   resto). Lo que pide: marcar un gasto como compartido (ej. supermercado al 50 % con su pareja),
