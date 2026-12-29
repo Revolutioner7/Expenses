@@ -1458,6 +1458,9 @@ Código: `src/lib/duplicados.js` (lógica pura) y `tests/duplicados.test.jsx`. P
 - **Aviso «Gasto añadido» con Deshacer**: barra oscura abajo, 3 s (`avisoAnadido` en App, estilos `.cg-toast`). Sale al anotar a mano y con los gastos de Siri («Gasto de Siri añadido» / «N gastos de Siri añadidos»; `incorporarGastosSiri` devuelve `nuevosIds`). Deshacer borra esos gastos y los quita también de la cola de Siri para que no vuelvan.
 - **Rueda de categorías**: `src/components/rueda.jsx`. Se mantienen las 4 más usadas a un toque (con la elegida delante si es otra); «Ver más» abre la rueda en vez de desplegar todos los chips, en Nuevo gasto, el editor de gastos y los fijos. Gira sin fin (la lista se repite y salta a la copia del medio al pararse), botones A-Z y Recientes (última vez usada, `recientesCat` en App). Un toque en cualquier fila la elige; también se puede girar y pulsar «Elegir «X»». Pruebas: `tests/rueda.test.jsx`.
 
+### Apunte del 29 dic de 2026 (sin construir, espera orden)
+- **Quitar los chips de categoría apilados**: a Rodrigo no le gusta cómo quedan. Quiere que la rueda (con A-Z y Recientes) sea el selector de categoría en sí, no algo que se abre con «Ver más». Los iconos se mantienen. Por aclarar: rueda siempre visible dentro del formulario o un solo botón con la categoría elegida que abre la rueda; orden por defecto; si también en el editor de gastos y en fijos.
+
 ### Apuntes del 24 dic de 2026 (sin construir, esperan orden)
 - **Cursor al final al tocar un campo** (aclarado el 25 dic): siempre que se toque una casilla para escribir (nombre, importe o cualquier otra), el cursor va al final del texto, a la derecha, para corregir rápido. En toda la app.
 - **Mensaje «Gasto añadido»** al anotar un gasto (aclarado el 25 dic): aviso breve abajo, unos 2 s, que no tape el botón de añadir y respete «reducir movimiento». Lleva botón «Deshacer». Sale también con los gastos que llegan por Siri al abrir la app.
