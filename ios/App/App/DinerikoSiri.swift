@@ -82,7 +82,8 @@ struct CategoriaEntity: AppEntity {
     let nombre: String
     let emoji: String?
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(emoji.map { $0 + " " } ?? "")\(nombre)")
+        // solo el nombre: Siri compara lo que oye con este título, y un emoji delante («🛒 Supermercado») impide que coincida
+        DisplayRepresentation(title: "\(nombre)")
     }
 }
 
