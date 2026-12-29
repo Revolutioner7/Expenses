@@ -1188,7 +1188,7 @@ en lo que aquí se concreta; en todo lo demás, esa regla sigue vigente.**
   Duda abierta: Rodrigo también comenta que tras entrar con Google no debería pedir el código de
   Dineriko; pendiente de aclarar qué espera (el código es lo que cifra los datos, Google no da llave).
 
-- **Foto del ticket al añadir un gasto** (3 nov, apunte de Rodrigo, sin construir): icono de
+- **Foto del ticket al añadir un gasto** (3 nov, apunte de Rodrigo; lo vuelve a pedir el 29 dic, sin construir): icono de
   cámara junto a "Nuevo gasto"; se hace la foto del ticket y la app lee el total, propone el nombre
   del comercio, la categoría (con el motor de categorización y lo aprendido) y, si el ticket lo
   dice, la forma de pago (tarjeta, efectivo). Propuesta de Claude: en iPhone, lectura con el Vision
